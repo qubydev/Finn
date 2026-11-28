@@ -259,7 +259,7 @@ Every character has 2D sprite faces:
 ## 5b. Rendering on Google Colab
 - **Repo** (`https://github.com/qubydev/Finn.git`, `main`): only reusable things: code, docs, the built library `.blend` files (characters, sets, props), faces, fonts. Project audio, renders, edits, `.env` and Poly Haven downloads are not in git.
 - **Render pack** (everything for one video part): `python src/tools/make_render_pack.py <project>/<partN> [--quality draft|preview|final]` → `projects/<project>/<partN>/render_pack.zip` (~38 MB for crush_roommate part1): `render.json` `{"project", "part", "quality", "shots": [shot specs]}` + `audio/vo.wav`, `audio/timeline.json`, `audio/lines/`.
-- **Colab** (T4 GPU): clone the repo, set env vars, run `python Finn/colab.py`. It installs what's missing (`colab_setup.py`), writes `.env` from `*_API_KEY` env vars and opens the Gradio app. Upload the render pack, Start, download the video.
+- **Colab** (T4 GPU): clone the repo, set env vars, run `%run Finn/colab.py`. It installs what's missing (`colab_setup.py`), writes `.env` from `*_API_KEY` env vars and opens the Gradio app. Upload the render pack, Start, download the video.
 
 ## 6. Rules of thumb
 - Draft first. Hand off for the final render only after the user approves the part.

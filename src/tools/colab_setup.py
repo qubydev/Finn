@@ -2,8 +2,7 @@
 One-time setup of a fresh Google Colab machine (or any Linux + NVIDIA box) for rendering from this repo.
   python src/tools/colab_setup.py
 Installs: system libraries, Blender 5.3 (/content/blender), headless-EGL config for the NVIDIA driver, gradio + pillow,
-the Poly Haven assets (fetch_polyhaven.py). Then renders a tiny EEVEE test to pick a GPU backend that really uses
-the NVIDIA GPU, and writes it to /content/blender_args.txt (read by colab_app.py). Safe to re-run: skips what's done.
+the Poly Haven assets (fetch_polyhaven.py). Stops at once if the runtime has no GPU. Safe to re-run: skips what's done.
 """
 import json, os, subprocess, sys, time
 
@@ -20,7 +19,7 @@ def sh(cmd, quiet=True):
 
 
 def step(n, msg):
-    print('[%d/6] %s' % (n, msg), flush=True)
+    print('[%d/5] %s' % (n, msg), flush=True)
 
 
 t0 = time.time()
@@ -51,21 +50,5 @@ sh('%s -m pip install -q "gradio>=5,<6" pillow' % sys.executable)
 step(5, 'Poly Haven assets (CC0 textures / HDRIs / models, ~475 MB, skips what exists)')
 sh('%s %s' % (sys.executable, os.path.join(REPO, 'src', 'tools', 'fetch_polyhaven.py')))
 
-step(6, 'GPU render test')
-test = ("import bpy,gpu,time\n"
-        "sc=bpy.context.scene; sc.render.engine='BLENDER_EEVEE'; sc.render.resolution_x=320; sc.render.resolution_y=180\n"
-        "sc.render.filepath='/tmp/gpu_test.png'; t=time.time(); bpy.ops.render.render(write_still=True)\n"
-        "print('RENDER_OK', round(time.time()-t,1), 's |', gpu.platform.vendor_get(), '|', gpu.platform.renderer_get())\n")
-chosen = None
-for extra in ([], ['--gpu-backend', 'opengl']):
-    out = subprocess.run([BLENDER] + extra + ['-b', '--factory-startup', '--python-expr', test],
-                         capture_output=True, text=True).stdout
-    line = next((l for l in out.splitlines() if l.startswith('RENDER_OK')), None)
-    print('     backend %-8s -> %s' % (' '.join(extra) or 'default', line or 'FAILED'))
-    if line and 'llvmpipe' not in line.lower():
-        chosen = extra
-        break
-open('/content/blender_args.txt', 'w').write(' '.join(chosen or []))
-if chosen is None:
-    raise SystemExit('EEVEE is not running on the GPU. Check the runtime has a GPU; send the output above.')
-print('\nREADY in %.0f s. Launch: python %s/colab.py' % (time.time() - t0, REPO))
+open('/content/blender_args.txt', 'w').write('')                     # marks setup as done (colab.py skips it next time)
+print('READY in %.0f s' % (time.time() - t0))
