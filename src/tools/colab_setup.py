@@ -24,8 +24,11 @@ def step(n, msg):
 
 
 t0 = time.time()
-step(1, 'GPU: ' + subprocess.run('nvidia-smi --query-gpu=name,memory.total --format=csv,noheader', shell=True,
-                                 capture_output=True, text=True).stdout.strip() or 'none found (Runtime > Change runtime type > GPU)')
+gpu = subprocess.run('nvidia-smi --query-gpu=name,memory.total --format=csv,noheader', shell=True,
+                     capture_output=True, text=True).stdout.strip()
+step(1, 'GPU: ' + (gpu or 'none'))
+if not gpu:
+    raise SystemExit('No GPU on this runtime. In Colab: Runtime > Change runtime type > T4 GPU > Save, then run the cells again.')
 
 step(2, 'system libraries')
 sh('apt-get -qq update && apt-get -qq install -y libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 '

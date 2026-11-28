@@ -26,6 +26,7 @@ Format: `- YYYY-MM-DD: what happened → what to do instead (where it's handled)
 - 2026-11-28: The user wants live per-frame percentage progress plus a command to watch it (`watch -n 2 cat …/renders/progress.txt`).
 
 ## Machine / tools (now Windows 11, RTX 3050 Laptop 4 GB, Blender 5.3; earlier M3 Mac)
+- 2026-11-29: First Colab run was on a CPU-only runtime: nvidia-smi empty, Blender fell back to llvmpipe (163 s for a 320x180 test). colab_setup.py now stops at step 1 when there is no GPU.
 - 2026-11-29: User rule for Colab: the repo holds only static, reusable things (code, library .blends); everything project-specific (shots, voice track) goes in the uploaded render pack (`make_render_pack.py`). Project audio is untracked from git. Keep Colab instructions as plain cells in chat, no .ipynb, no comments, no Google Drive.
 - 2026-11-28: The user rejected a pack-a-zip-and-upload Colab flow ("nothing retains in colab") → the workspace is a GitHub repo (qubydev/Finn); Colab clones it, `colab_setup.py` installs everything, `colab_app.py` renders from the clone with Drive for persistence. Built library .blend files are committed so a clone renders without rebuilding (apartment.blend is 90 MB, near GitHub's 100 MB file limit). Colab itself (Linux, T4, EEVEE via headless EGL) is untested.
 - 2026-11-28: edit.py `--preview` looked for `renders/<shot>` and `_draft` frames before `_preview` ones, so a preview cut could use old draft frames → the quality's own folder is checked first now.
