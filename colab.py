@@ -1,8 +1,7 @@
 """
 Google Colab entry point. After cloning:  %run Finn/colab.py
 Installs what's missing (Blender, libraries, Poly Haven assets), writes .env from the environment's *_API_KEY
-variables, then opens the render app inside the notebook through Colab's own port proxy (no gradio share link).
-Outside a notebook (python colab.py) it falls back to a gradio share link.
+variables, then opens the render app with a gradio share link (launched in the notebook kernel, SSR off).
 """
 import os, subprocess, sys
 
@@ -19,17 +18,5 @@ if keys:
 sys.path.insert(0, os.path.join(REPO, 'src', 'tools'))
 import colab_app
 
-demo = colab_app.ui().queue()
-try:
-    get_ipython()                                   # noqa: F821  (defined when run with %run in a notebook)
-    from google.colab import output
-    in_notebook = True
-except Exception:
-    in_notebook = False
-
-if in_notebook:
-    demo.launch(share=False, inline=False, prevent_thread_lock=True, allowed_paths=[REPO], server_port=7860)
-    output.serve_kernel_port_as_window(7860, anchor_text='Open Finn render in a new tab')
-    output.serve_kernel_port_as_iframe(7860, height=1000)
-else:
-    demo.launch(share=True, allowed_paths=[REPO])
+colab_app.ui().queue(default_concurrency_limit=1).launch(
+    share=True, debug=True, show_error=True, inbrowser=False, ssr_mode=False, allowed_paths=[REPO])
