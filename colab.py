@@ -1,7 +1,7 @@
 """
 Google Colab entry point. After cloning:  %run Finn/colab.py
 Installs what's missing (Blender, libraries, Poly Haven assets), writes .env from the environment's *_API_KEY
-variables, then opens the render app with a gradio share link (launched in the notebook kernel, SSR off).
+variables, then opens the render app: gradio share link, or Colab's port proxy when the share server fails (needs %run).
 """
 import os, subprocess, sys
 
@@ -18,5 +18,15 @@ if keys:
 sys.path.insert(0, os.path.join(REPO, 'src', 'tools'))
 import colab_app
 
-colab_app.ui().queue(default_concurrency_limit=1).launch(
-    share=True, debug=True, show_error=True, inbrowser=False, ssr_mode=False, allowed_paths=[REPO])
+demo = colab_app.ui().queue(default_concurrency_limit=1)
+demo.launch(share=True, show_error=True, inbrowser=False, ssr_mode=False, allowed_paths=[REPO], prevent_thread_lock=True)
+if not demo.share_url:
+    try:
+        from google.colab import output
+        from google.colab.output import eval_js
+        print('Gradio share link failed, using Colab\'s proxy instead:')
+        print(eval_js('google.colab.kernel.proxyPort(%d)' % demo.server_port))
+        output.serve_kernel_port_as_window(demo.server_port, anchor_text='Open Finn render')
+    except Exception as e:
+        print('No share link and no Colab proxy (%s). Run this with %%run in a Colab notebook.' % e)
+demo.block_thread()
