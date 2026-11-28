@@ -1,0 +1,126 @@
+# Library reference
+
+This is the detailed reference for the **shared library**: cast, sets with their cameras and markers, and props. For the workflow, folder structure and how to extend things, see `../GUIDE.md`. For rig controls, see `characters.md`.
+
+## Cast
+All characters share one rig type (Rigify) with the same face sliders. Details are in `characters.md`.
+
+| Character | File | Rig object | Scale | Notes |
+|---|---|---|---|---|
+| Finn ("you") | `characters/blonde_boy/blonde_boy.blend` | `BlondeBoy_Rig` | 1.00 | `hood_up` toggle |
+| Rosie (Ivy in the legacy script) | `characters/girl_lead/girl_lead.blend` | `GirlLead_Rig` | 1.00 | hair physics: play from frame 1, then bake |
+| Leo | `characters/leo/leo.blend` | `Leo_Rig` | 0.98 | |
+| Jace | `characters/jace/jace.blend` | `Jace_Rig` | 1.12 | tallest |
+| Mom | `characters/mom/mom.blend` | `Mom_Rig` | 1.08 | |
+| Mrs. Hart | `characters/mrs_hart/mrs_hart.blend` | `MrsHart_Rig` | 1.08 | glasses, pencil in bun |
+
+Things to know about the rigs:
+- **Face sliders:** select the rig, then Object Properties > Custom Properties.
+  - mouth: `mouth_open`, `mouth_smile`, `mouth_frown`, `mouth_wide`, `mouth_small`
+  - eyes: `blink_L/R`, `squint_L/R`, `eyes_wide`, `eyes_happy`, `eyes_half`
+  - brows: `brow_raise_L/R`, `brow_angry`, `brow_sad`
+  - extras: `sweat`, `blush`
+- **Outfit sliders:**
+  - Finn: `outfit` (0 hoodie / 1 sleep tee), `duck_print`, `pajamas`, `hood_up`
+  - Rosie: `outfit` (0 jacket + skirt / 1 Finn's hoodie), `barefoot`
+- **Arms:** FK arms are `upper_arm_fk.L/R`, `forearm_fk.L/R` and `hand_fk.L/R`. Set `IK_FK` = 1 on `upper_arm_parent.L/R` to use them.
+- **Waving:** rotate around Z, as in the `wave` pose in `src/tools/render_previews.py`. Don't rotate the forearm around X; that bends it the wrong way.
+- **Scale:** keep each rig's object scale. It sets the character's height.
+
+## How to put a scene together in Blender (by hand)
+Normally `src/tools/shot.py` does all of this from `shots.py`. These steps are for working manually in the Blender UI.
+
+1. Open (or link) the set file, e.g. `sets/house/house.blend`. Each room is its own collection, and the rooms sit side by side as separate stages. Hide the rooms you don't need.
+2. **Characters:** File > Link > `characters/<name>/<name>.blend` > Collection. Snap the character's rig to a **`MARK_*` empty**: select the rig, then the marker, and use *Copy Transforms*, or just copy its location and Z rotation.
+   - A marker's arrow points the way the character faces. Rotation 0 means facing −Y, toward the default cameras.
+   - Markers that say "rotate 180" mean the character faces away from camera.
+3. **Props:** File > Link > `props/props.blend` > Collection > `PROP_<name>`. The instance lands at its own origin. Move it there, or parent it to a hand bone (`DEF-hand.L/R`).
+4. **Cameras:** pick a **`CAM_*`** camera from the room (they're listed below), or add your own. All cameras are parented to their room, so moving the room moves them.
+5. **Doors** are hinged. Rotate the `<door>_Hinge` empty around Z to open one.
+6. **Render:** EEVEE with the AgX view transform plus the compositor look. Both are already set in every file by `src/lib/look.py`; keep them.
+7. **Previews:** to check a whole file, run:
+   ```
+   blender -b <file> -P src/tools/render_set.py -- <outdir> cams 1920x1080
+   ```
+
+## Sets, cameras and markers
+
+### `sets/apartment/apartment.blend`: Finn's one-bedroom apartment (current main set, reference-quality detail)
+
+**Layout** (metres):
+- main room: x 0–7, y 0–5. The kitchen is the left part, with an island at (2.0, 2.85). The living room is the right part. The front door is at (1.0, 0).
+- bedroom: x 7.1–11.4. Its door is at x 7.06, y 1.05. The bed is centred at x 9.35 with the headboard on the back wall.
+
+**Collections:**
+- `Apartment` (geometry)
+- `Light_Day` and `Light_Night` (shot.py switches them with `light='day'` / `'night'`)
+- `Marks`, `Cameras`
+
+| Kind | Names |
+|---|---|
+| Markers (`MARK_` + name) | Kit_Island_Front, Kit_CounterSit, Kit_Hallway, Kit_FacingIsland, Kit_TopShelf, Kit_BehindTopShelf, Liv_Sofa_L, Liv_Sofa_R, Liv_Center, Front_Door_In, Bed_Door, Bed_Desk, Bed_SitEdge, Bed_LieLeft, Bed_LieRight, Bed_Foot |
+| Cameras | CAM_Kitchen_Wide, CAM_Kitchen_Island, CAM_Living_Wide, CAM_Bedroom_Wide, CAM_Bedroom_Bed |
+
+**Named objects that shots use:**
+- `K_CerealBowl`, `K_Milk` (has an "EXP" date label), `K_FinnMug`, `K_TopMug0-5` (the top shelf)
+- `B_Sketchbook`, `B_Phone`, `Door_Front_Hinge`, `Door_Bed_Hinge` (open at -75 by default; a shot closes it with `set_rot={'Door_Bed_Hinge': 0}`)
+- Seats for `legs='sit'`: sofa `Liv_Sofa_L/R` (z 0.45), counter `Kit_CounterSit` (z 0.9), bed edge `Bed_SitEdge` (z 0.5–0.53). Lying in bed: `rx=-90`, `rz=0`, feet at y 3.3, z 0.74, x 8.6–9.8 (8.38 = half off the left edge).
+- The open bedroom door leaf fills the area just outside the doorway: stand characters at x ≤ 6.6 or close the door.
+
+The legacy sets below (house, school, gym, street) use the older, simpler style.
+
+
+### `sets/house/house.blend` (Finn's house)
+
+| Room | Cameras | Markers (`MARK_` + name) |
+|---|---|---|
+| **Kitchen** | `CAM_Kitchen_Wide`, `CAM_Kitchen_Counter`, `CAM_Kitchen_Table` | `Kitchen_CounterSit` (Ivy on the counter), `Kitchen_Doorway`, `Kitchen_Floor` (flour war), `Kitchen_TableSeat0-2` |
+| **LivingRoom** | `CAM_Living_Wide`, `CAM_Living_Game`, `CAM_Living_Couch` | `Living_CouchLeft`, `Living_CouchRight`, `Living_FloorByTable`, `Living_FloorBehindTable` |
+| **Entry** | `CAM_Entry_Wide`, `CAM_Entry_Door`, `CAM_Entry_Porch` (open the door first) | `Entry_DoorInside`, `Entry_Porch` (Jace), `Entry_StairsBottom`, `Entry_Hall` |
+| **Bedrooms** | `CAM_Bedrooms_Split` (both rooms with the shared wall and vent in the middle; the vent-talk shot), `CAM_FinnRoom_Wide`, `CAM_FinnRoom_Vent`, `CAM_FinnRoom_Desk`, `CAM_GuestRoom_Wide`, `CAM_GuestRoom_Vent` | `FinnRoom_BedLying`, `FinnRoom_VentFace`, `FinnRoom_Desk`, `FinnRoom_Door`, `FinnRoom_Center`, `GuestRoom_BedLying`, `GuestRoom_VentFace`, `GuestRoom_Desk`, `GuestRoom_Center` |
+| **Hallway** (upstairs + bathroom) | `CAM_Hallway_Wide`, `CAM_Hallway_BathDoor`, `CAM_Hallway_OverFinn` | `Hall_BathDoor` (Finn knocking), `Hall_BathDoorway` (Ivy in the face mask), `Hall_Center` |
+
+What's already dressed in the house:
+- **Kitchen:** cereal bowl and spoon, CRUNCH O's box, the *World's Okayest Artist* mug, pancakes, flour, mixing bowl, eggs, two suitcases.
+- **Living room:** board game, candles that give off light, flashlight, chips.
+- **Finn's desk:** clip jar with 8 clips, closed sketchbook, markers, pencil case, backpack on the floor (Leo trips on it).
+- **Guest room desk:** comic pages, markers, suitcase.
+- **Air vents:** one on each side of the shared wall, at the head of each bed.
+
+### `sets/school/school.blend`
+
+| Room | Cameras | Markers |
+|---|---|---|
+| **SchoolHallway** | `CAM_SchoolHall_Wide`, `CAM_SchoolHall_Locker`, `CAM_SchoolHall_Heart` | `Hall_FinnLocker` (the locker with the heart and "F + I ?"), `Hall_Walk_L`, `Hall_Walk_R` |
+| **Cafeteria** | `CAM_Caf_Wide`, `CAM_Caf_FinnTable`, `CAM_Caf_Jace`, `CAM_Caf_Reverse` (unhide `C_WallFront` first) | `Caf_FinnSeat`, `Caf_IvySeat` (far bench, facing camera), `Caf_LeoSeat` (back to camera), `Caf_JaceStand` |
+
+The hallway also has a SPRING DANCE poster, a bulletin board and a 12:15 clock. The cafeteria menu reads "TODAY: PIZZA / PUDDING CUP", and Finn's tray has the pudding.
+
+### `sets/gym/gym.blend` (dance night; night lighting is already set)
+
+| Room | Cameras | Markers |
+|---|---|---|
+| **GymSteps** (outside, night) | `CAM_Steps_Wide`, `CAM_Steps_TwoShot`, `CAM_Steps_Close`, `CAM_Steps_Doors` | `Steps_IvySit`, `Steps_FinnSit`, `Steps_DoorsOut` |
+| **GymInterior** (the dance) | `CAM_GymIn_Wide`, `CAM_GymIn_Booth` | `GymIn_PhotoBooth` (Leo with the inflatable guitar), `GymIn_DanceFloor`, `GymIn_Snacks`, `GymIn_DJ`, `GymIn_ExitDoors` |
+
+The steps have a streetlight (the key light), glowing doors, a SPRING DANCE banner, and a comic lying on the step.
+
+### `sets/street/street.blend` (outside Finn's house, daytime)
+
+| Room | Cameras | Markers |
+|---|---|---|
+| **Outside** | `CAM_Street_Wide`, `CAM_Drive_TwoShot`, `CAM_Drive_CarLeaving`, `CAM_Porch` | `Drive_Ivy`, `Drive_Finn`, `Drive_Moms`, `Car_PassengerWindow` (Ivy yells "FRIDAY! SEVEN!"), `Porch_Door` (Jace with the poster), `Neighbour_Mowing` |
+
+The street has the Harts' packed blue car (`ST_HartCar`, animate its root empty to drive away), moving boxes, the red front door (the same door as the Entry set), and the neighbour's house with a lawn mower.
+
+## Props library (`props/props.blend`, collections `PROP_*`)
+- **Motifs:** `HairClip`, `ClipJar_Few` (8 clips), `ClipJar_Full` (43 clips, for the ending), `AirVent`, `Sketchbook_Closed`, `Sketchbook_Open` (Ivy drawing), `Comic_Blank` (page 8 with empty bubbles), `Comic_Answered` (stick figures, heart, "I like you." / "Took you long enough."), `Mug_OkayestArtist`, `Phone`, `Phone_Call` (screen up: "Leo" incoming call), `Phone_Text` (screen up: Leo "You're welcome, bro."), `Gamepad`, `Pillow`.
+- **Kitchen:** `CerealBowl`, `CerealBox`, `Spoon`, `Pancakes`, `Fork`, `FlourBag`, `FlourBag_Spilled`, `MixingBowl`, `Egg`, `PizzaBox`, `Suitcase_Purple`, `Suitcase_Teal`.
+- **School:** `LunchTray`, `PuddingCup`, `Backpack`, `Markers`, `PencilCase`, `Pen`, `PromposalPoster` ("IVY + JACE = DANCE?" with the potato ball), `ChipsBag`, `ChipsBag_Crushed` (after "The chips are dust").
+- **Storm night:** `BoardGame` (dog token, dice, money), `Candle` (gives off light), `Flashlight`, `Blanket`.
+- **Outside:** `MovingBox`, `Car`, `Tree`, `InflatableGuitar`.
+- **Accessories, already sized to the characters' heads:** link one, then parent it to the rig's `head` bone (Object > Parent > Bone, keep transform).
+  - `Acc_FaceMask` (Ivy's green clay mask)
+  - `Acc_TowelTurban` (Ivy, bathroom scene)
+  - `Acc_ClayStripe` (green stripe down Finn's nose)
+

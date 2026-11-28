@@ -1,0 +1,38 @@
+# ---- secrets / local environment
+.env
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- big downloads that can be re-fetched (python src/tools/fetch_polyhaven.py, yt-dlp)
+assets/polyhaven/
+references/
+
+# ---- Blender backups / temp
+*.blend1
+*.blend2
+*.blend@
+
+# ---- per-project generated output (re-made by the pipeline)
+projects/*/part*/renders/
+projects/*/part*/edit/
+projects/*/part*/blend/
+projects/*/part*/shots.json
+projects/*/part*/render_final.py
+projects/*/colab/
+projects/*/transcribe_progress.txt
+projects/*/audio/*progress*.txt
+projects/*/audio/_build/
+projects/*/audio/_tts/
+projects/*/audio/dialogue/
+projects/*/audio/vo_source.wav
+projects/*/audio/voiceover.*
+
+# ---- kept on purpose (don't ignore):
+#   characters/ sets/ props/        built library .blend files, so a fresh clone renders without rebuilding
+#   projects/*/audio/vo.wav, timeline.json, transcript.json, lines/, tts/   the voice track + ElevenLabs cache

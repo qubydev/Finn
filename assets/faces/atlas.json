@@ -1,0 +1,102 @@
+{
+ "eyes_m": {
+  "file": "eyes_m.png",
+  "cols": 8,
+  "rows": 2,
+  "names": [
+   "normal",
+   "half",
+   "closed",
+   "happy",
+   "squeeze",
+   "shock",
+   "wide",
+   "angry",
+   "sad",
+   "teary",
+   "dot",
+   "line",
+   "side",
+   "up",
+   "heart",
+   "spiral"
+  ]
+ },
+ "eyes_f": {
+  "file": "eyes_f.png",
+  "cols": 8,
+  "rows": 2,
+  "names": [
+   "normal",
+   "half",
+   "closed",
+   "happy",
+   "squeeze",
+   "shock",
+   "wide",
+   "angry",
+   "sad",
+   "teary",
+   "dot",
+   "line",
+   "side",
+   "up",
+   "heart",
+   "spiral"
+  ]
+ },
+ "brows": {
+  "file": "brows.png",
+  "cols": 8,
+  "rows": 1,
+  "names": [
+   "normal",
+   "raise",
+   "angry",
+   "sad",
+   "flat",
+   "none"
+  ]
+ },
+ "mouth": {
+  "file": "mouth.png",
+  "cols": 8,
+  "rows": 3,
+  "names": [
+   "smile",
+   "line",
+   "frown",
+   "talk1",
+   "talk2",
+   "talk3",
+   "grin",
+   "o",
+   "O",
+   "wavy",
+   "smirk",
+   "tongue",
+   "cat",
+   "grit",
+   "sadopen",
+   "w",
+   "ee",
+   "bigsmile",
+   "small"
+  ]
+ },
+ "fx": {
+  "file": "fx.png",
+  "cols": 8,
+  "rows": 1,
+  "names": [
+   "blush",
+   "dread",
+   "sweat",
+   "tear",
+   "vein",
+   "nose",
+   "sparkle",
+   "empty"
+  ]
+ }
+}

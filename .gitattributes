@@ -1,0 +1,11 @@
+# store text with LF (Colab is Linux); never touch binaries
+* text=auto eol=lf
+*.blend binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+*.hdr binary
+*.exr binary
+*.ttf binary

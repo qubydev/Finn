@@ -1,0 +1,134 @@
+"""
+Cut an episode together: shot frames (in shots.json order) + voice-over + burned-in subtitles.
+  python src/tools/edit.py episode1 [--preview] [--from s001 --to s016] [--out name]
+Subtitles: reference style - 2..3 words at a time, Montserrat ExtraBold, white with a thick dark outline,
+centred in the lower third, timed to the words (audio/timeline.json).
+A shot with no finished render yet is filled with its preview / still (or black) so timing stays right.
+Output: <episode>/edit/<name>.mp4
+"""
+import json, os, sys, subprocess, shutil, re
+from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from sysutil import video_codec, audio_codec   # VideoToolbox/aac_at on macOS, NVENC or libx264 + aac elsewhere
+
+EP = sys.argv[1]
+PREVIEW = '--preview' in sys.argv
+DRAFT = '--draft' in sys.argv
+arg = lambda k, d=None: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else d
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+def project_dir(name):
+    """a project name (folder in projects/) or a path"""
+    p = os.path.join(ROOT, 'projects', name)
+    return p if os.path.isdir(p) else os.path.abspath(name)
+EPD = project_dir(EP)
+# a part folder (projects/<project>/partN) uses its project's audio
+AUD = os.path.join(EPD, 'audio') if os.path.isdir(os.path.join(EPD, 'audio')) else os.path.join(os.path.dirname(EPD), 'audio')
+FPS = 24
+W, H = (1280, 720) if DRAFT else (960, 540) if PREVIEW else (1920, 1080)
+shots = json.load(open(os.path.join(EPD, 'shots.json'), encoding='utf-8'))
+names = [s['name'] for s in shots]
+a, b = names.index(arg('--from', names[0])), names.index(arg('--to', names[-1]))
+shots = shots[a:b + 1]
+tl = json.load(open(os.path.join(AUD, 'timeline.json'), encoding='utf-8'))
+T0, T1 = shots[0]['t0'], shots[-1]['t1']
+
+# ---- subtitle chunks -------------------------------------------------------------------------------
+words = [w for l in tl for w in l['words']]
+chunks, cur = [], []
+for w, s, e in words:
+    cur.append((w, s, e))
+    txt = ' '.join(x[0] for x in cur)
+    if len(cur) >= 3 or len(txt) > 16 or re.search(r'[.,!?…]["”]?$', w):
+        chunks.append(cur); cur = []
+if cur:
+    chunks.append(cur)
+subs = []
+for i, c in enumerate(chunks):
+    s, e = c[0][1], c[-1][2]
+    nxt = chunks[i + 1][0][1] if i + 1 < len(chunks) else e + 0.6
+    subs.append((s, min(nxt, e + 0.5), ' '.join(x[0] for x in c)))
+# show dialogue quotes like the reference
+spk_of = {}
+for l in tl:
+    for w in l['words']:
+        spk_of[(w[1], w[0])] = l['spk']
+
+FONT = ImageFont.truetype(os.path.join(ROOT, 'assets', 'fonts', 'Montserrat-VF.ttf'), int(H * 0.058))
+FONT.set_variation_by_name('ExtraBold')
+def sub_at(t):
+    for s, e, txt in subs:
+        if s <= t < e:
+            return txt
+    return None
+
+_cache = {}
+def burn(img, txt):
+    if not txt:
+        return img
+    if txt not in _cache:
+        layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        sw = max(2, int(H * 0.0065))
+        bb = d.textbbox((0, 0), txt, font=FONT, stroke_width=sw)
+        x = (W - (bb[2] - bb[0])) // 2
+        y = int(H * 0.80) - (bb[3] - bb[1]) // 2
+        sh = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).text((x + 3, y + 4), txt, font=FONT, fill=(0, 0, 0, 140), stroke_width=sw, stroke_fill=(0, 0, 0, 140))
+        layer = Image.alpha_composite(sh, layer)
+        d = ImageDraw.Draw(layer)
+        d.text((x, y), txt, font=FONT, fill=(255, 255, 255, 255), stroke_width=sw, stroke_fill=(12, 12, 22, 255))
+        _cache[txt] = layer
+    return Image.alpha_composite(img.convert('RGBA'), _cache[txt]).convert('RGB')
+
+# ---- frames ---------------------------------------------------------------------------------------
+tmp = os.path.join(EPD, 'edit', '_frames'); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
+n = 0
+NTOT = sum(max(1, int(round((s['t1'] - s['t0']) * FPS))) for s in shots)
+PROG = os.path.join(EPD, 'renders', 'progress.txt')
+def prog(txt):
+    open(PROG, 'w', encoding='utf-8').write(txt + '\n')
+for s in shots:
+    nf = max(1, int(round((s['t1'] - s['t0']) * FPS)))
+    cands = [os.path.join(EPD, 'renders', s['name'] + ('_draft' if DRAFT else '_preview' if PREVIEW else '')), os.path.join(EPD, 'renders', s['name']),
+             os.path.join(EPD, 'renders', s['name'] + '_draft'), os.path.join(EPD, 'renders', s['name'] + '_preview')]
+    src = None
+    for c in cands:
+        # complete = the last frame exists (draft renders are every other frame: 0001, 0003, ...)
+        if os.path.isdir(c) and (os.path.exists(os.path.join(c, '%04d.png' % nf)) or os.path.exists(os.path.join(c, '%04d.png' % (nf - 1)))):
+            src = c; break
+    still = os.path.join(EPD, 'renders', s['name'] + '_still.png')
+    last = None
+    for i in range(nf):
+        if src:
+            fp = os.path.join(src, '%04d.png' % (i + 1))
+            if os.path.exists(fp):
+                last = Image.open(fp).convert('RGB')
+            img = last.copy() if last else Image.new('RGB', (W, H), (0, 0, 0))   # skipped draft frame: hold the previous one
+        elif os.path.exists(still):
+            img = Image.open(still).convert('RGB')
+        else:
+            img = Image.new('RGB', (W, H), (0, 0, 0))
+        if img.size != (W, H):
+            img = img.resize((W, H), Image.LANCZOS)
+        t = s['t0'] + i / FPS
+        img = burn(img, sub_at(t))
+        img.save(os.path.join(tmp, '%05d.jpg' % n), quality=93)
+        n += 1
+        if n % 12 == 0:
+            prog('EDIT step 1/2: subtitles + frames  %d/%d (%.0f%%)' % (n, NTOT, 100.0 * n / NTOT))
+    print(s['name'], 'from', src or ('still' if os.path.exists(still) else 'black'), nf)
+
+out = os.path.join(EPD, 'edit', arg('--out', '%s_%s_%s%s' % (os.path.basename(EPD), shots[0]['name'], shots[-1]['name'], '_draft' if DRAFT else '_preview' if PREVIEW else '')) + '.mp4')
+cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-progress', 'pipe:1', '-framerate', str(FPS), '-i', os.path.join(tmp, '%05d.jpg'),
+       '-t', '%.3f' % (n / FPS), '-ss', '%.3f' % T0, '-i', os.path.join(AUD, 'vo.wav'),
+       '-map', '0:v', '-map', '1:a'] + video_codec('6M' if DRAFT else '14M') + ['-pix_fmt', 'yuv420p'] + audio_codec('192k') + ['-shortest', out]
+pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True)
+for line in pr.stdout:
+    if line.startswith('frame='):
+        f = int(line.split('=')[1])
+        prog('EDIT step 2/2: encoding video  %d/%d frames (%.0f%%)' % (f, n, 100.0 * f / max(1, n)))
+if pr.wait() != 0:
+    raise SystemExit('ffmpeg failed')
+prog('EDIT DONE -> %s' % out)
+shutil.rmtree(tmp, ignore_errors=True)
+print('WROTE', out, '%.1fs' % (n / FPS))

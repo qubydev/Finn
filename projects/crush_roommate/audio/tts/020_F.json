@@ -1,0 +1,1 @@
+{"key": {"text": "Dude, I only have one bedroom.", "voice": "TX3LPaxmHKxFdv7VOQHJ", "model": "eleven_multilingual_v2", "settings": {"stability": 0.35, "similarity_boost": 0.75, "style": 0.45}}, "words": [["Dude,", 0.0, 0.36], ["I", 0.476, 0.534], ["only", 0.615, 0.755], ["have", 0.778, 0.882], ["one", 0.94, 1.08], ["bedroom.", 1.115, 1.765]]}

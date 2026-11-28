@@ -1,0 +1,107 @@
+{
+ "script": "script.md",
+ "speakers": {
+  "N": "narrator",
+  "F": "finn",
+  "R": "rosie",
+  "L": "leo"
+ },
+ "quotes": [
+  "R",
+  "F",
+  "R",
+  "L",
+  "F",
+  "L",
+  "F",
+  "L",
+  "F",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "L",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "R",
+  "R",
+  "F",
+  "R",
+  "F",
+  "R",
+  "R",
+  "F",
+  "R",
+  "R",
+  "F",
+  "R"
+ ],
+ "_how": "quotes = speaker letter of every \"quoted\" line, in order. speakers = letter -> character id (shots.py speaks=). voiceover: \"generated\" = voice.py makes everything with ElevenLabs (tts.voices); \"narration\" = the user records narration only and dialogue is made with Fish (fish_voices) in align.py; \"full\" = the user records everything.",
+ "voiceover": "generated",
+ "fish_voices": {
+  "F": "6a9f923434834d9a90424d5f30439de3",
+  "R": "98655a12fa944e26b274c535e5e03842",
+  "L": "078eaa5208ca42a1909d2e6fac9c93f7"
+ },
+ "tts": {
+  "provider": "elevenlabs",
+  "model": "eleven_multilingual_v2",
+  "voices": {
+   "N": "a9ctrj1bOJsjnKNK157G",
+   "F": "TX3LPaxmHKxFdv7VOQHJ",
+   "R": "cgSgspJ2msm6clMCkdW9",
+   "L": "bIHbv24MWmeRgasZH58o"
+  },
+  "_voice_names": {
+   "N": "user narrator",
+   "F": "Liam (premade, young male)",
+   "R": "Jessica (premade, young female, playful)",
+   "L": "Will (premade, friendly young male)"
+  },
+  "settings": {
+   "N": {
+    "stability": 0.45,
+    "similarity_boost": 0.8,
+    "style": 0.25
+   },
+   "F": {
+    "stability": 0.35,
+    "similarity_boost": 0.75,
+    "style": 0.45
+   },
+   "R": {
+    "stability": 0.35,
+    "similarity_boost": 0.75,
+    "style": 0.5
+   },
+   "L": {
+    "stability": 0.4,
+    "similarity_boost": 0.75,
+    "style": 0.45
+   }
+  }
+ }
+}

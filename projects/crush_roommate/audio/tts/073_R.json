@@ -1,0 +1,1 @@
+{"key": {"text": "Why are you sleeping so far away?", "voice": "cgSgspJ2msm6clMCkdW9", "model": "eleven_multilingual_v2", "settings": {"stability": 0.35, "similarity_boost": 0.75, "style": 0.5}}, "words": [["Why", 0.0, 0.197], ["are", 0.244, 0.337], ["you", 0.36, 0.43], ["sleeping", 0.464, 0.755], ["so", 0.824, 0.929], ["far", 0.998, 1.161], ["away?", 1.207, 2.508]]}
