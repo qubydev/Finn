@@ -4,7 +4,7 @@ Upload a render pack (src/tools/make_render_pack.py: render.json + the project's
 renders every shot with the repo's library, cuts the video with voice-over + subtitles, shows it for download.
 Env: BLENDER (default /content/blender/blender), FINN_BLENDER_ARGS (default from /content/blender_args.txt).
 """
-import glob, json, os, shlex, shutil, subprocess, sys, threading, time, zipfile
+import glob, json, os, re, shlex, shutil, subprocess, sys, threading, time, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLENDER = os.environ.get('BLENDER', '/content/blender/blender')
@@ -75,6 +75,32 @@ def hms(sec):
     return '%dh%02dm%02ds' % (sec // 3600, sec % 3600 // 60, sec % 60) if sec >= 3600 else '%dm%02ds' % (sec // 60, sec % 60)
 
 
+OFFSET, LAST_OUT = {}, {}
+_NOISE = ('Blender quit', 'Read blend:', 'Read prefs:', 'Warning: setting', 'Color management:')
+
+
+def tail_new(shot, logfile):
+    """new lines Blender wrote to a shot's log since the last call, shortened for reading"""
+    try:
+        with open(logfile, encoding='utf-8', errors='replace') as f:
+            f.seek(OFFSET.get(shot, 0))
+            data = f.read()
+            OFFSET[shot] = f.tell()
+    except OSError:
+        return []
+    out = []
+    for line in data.splitlines():
+        line = line.strip()
+        if not line or any(k in line for k in _NOISE):
+            continue
+        m = re.search(r"Saved: '.*[\\/](\d+)\.png'", line)
+        line = ('frame %s saved' % m.group(1)) if m else re.sub(r"'?[A-Za-z]?:?[/\\][^ ']*[/\\]([^/\\ ']+)'?", r'\1', line)[:200]
+        out.append(line)
+    if data:
+        LAST_OUT[shot] = time.time()
+    return out
+
+
 def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
     """generator -> (status markdown, log text, video path or None)"""
     log = []
@@ -121,12 +147,23 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
                 lf = os.path.join(rd, s['name'] + suf + '.log')
                 cmd = [BLENDER] + BARGS + ['-b', '--factory-startup', '-P', os.path.join(REPO, 'src', 'tools', 'shot.py'),
                                            '--', ep, s['name']] + ([flag] if flag else [])
-                p = subprocess.Popen(cmd, cwd=REPO, stdout=open(lf, 'w', encoding='utf-8'), stderr=subprocess.STDOUT)
+                if shutil.which('stdbuf'):
+                    cmd = ['stdbuf', '-oL', '-eL'] + cmd          # Linux: write each log line at once, not in chunks
+                p = subprocess.Popen(cmd, cwd=REPO, stdout=open(lf, 'w', encoding='utf-8'), stderr=subprocess.STDOUT,
+                                     env=dict(os.environ, PYTHONUNBUFFERED='1'))
                 running[s['name']] = (p, s, lf)
+                OFFSET[s['name']], LAST_OUT[s['name']] = 0, time.time()
                 STATE['procs'] = [x[0] for x in running.values()]
-                L('started %s' % s['name'])
+                L('started %s (%d frames)' % (s['name'], expected(s, draft)))
             for n, (p, s, lf) in list(running.items()):
+                for line in tail_new(n, lf):                   # Blender's own output, live
+                    L('%s | %s' % (n, line))
+                if time.time() - LAST_OUT.get(n, time.time()) >= 15:
+                    L('%s | still working, no new output for %ds' % (n, time.time() - LAST_OUT[n]))
+                    LAST_OUT[n] = time.time()
                 if p.poll() is not None:
+                    for line in tail_new(n, lf):
+                        L('%s | %s' % (n, line))
                     del running[n]
                     got = rendered(ep, s, suf)
                     if p.returncode == 0 and got >= expected(s, draft):
