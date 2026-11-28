@@ -24,11 +24,18 @@ EPD = project_dir(EP)
 # a part folder (projects/<project>/partN) uses its project's audio
 AUD = os.path.join(EPD, 'audio') if os.path.isdir(os.path.join(EPD, 'audio')) else os.path.join(os.path.dirname(EPD), 'audio')
 FPS = 24
+RES = arg('--res')                     # frames rendered with render_queue.py --res WxH (own folders, own output size)
 W, H = (1280, 720) if DRAFT else (960, 540) if PREVIEW else (1920, 1080)
+if RES:
+    W, H = [int(v) for v in RES.lower().split('x')]
+    W, H = W + W % 2, H + H % 2       # h264 needs even sizes
 shots = json.load(open(os.path.join(EPD, 'shots.json'), encoding='utf-8'))
 names = [s['name'] for s in shots]
 a, b = names.index(arg('--from', names[0])), names.index(arg('--to', names[-1]))
 shots = shots[a:b + 1]
+if arg('--seconds'):                   # only the shots that start within the first N seconds of this part
+    lim = shots[0]['t0'] + float(arg('--seconds'))
+    shots = [s for s in shots if s['t0'] < lim]
 tl = json.load(open(os.path.join(AUD, 'timeline.json'), encoding='utf-8'))
 T0, T1 = shots[0]['t0'], shots[-1]['t1']
 
@@ -89,7 +96,7 @@ def prog(txt):
     open(PROG, 'w', encoding='utf-8').write(txt + '\n')
 for s in shots:
     nf = max(1, int(round((s['t1'] - s['t0']) * FPS)))
-    cands = [os.path.join(EPD, 'renders', s['name'] + ('_draft' if DRAFT else '_preview' if PREVIEW else '')), os.path.join(EPD, 'renders', s['name']),
+    cands = ([os.path.join(EPD, 'renders', s['name'] + ('_draft' if DRAFT else '_preview' if PREVIEW else '') + '_' + RES)] if RES else []) + [os.path.join(EPD, 'renders', s['name'] + ('_draft' if DRAFT else '_preview' if PREVIEW else '')), os.path.join(EPD, 'renders', s['name']),
              os.path.join(EPD, 'renders', s['name'] + '_draft'), os.path.join(EPD, 'renders', s['name'] + '_preview')]
     src = None
     for c in cands:

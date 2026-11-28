@@ -68,6 +68,7 @@ Format: `- YYYY-MM-DD: what happened → what to do instead (where it's handled)
 - 2026-11-28: An HDRI world floods interiors with light → Light Path "Is Camera Ray" mix: the background is visible at full strength while its lighting strength is about 0.18.
 
 ## Shots / animation
+- 2026-11-29: Quick tests: `render_queue.py <p>/partN --draft --res 256x144 --seconds 10` renders a tiny clip into `<shot>_draft_256x144` folders (never overwrites the 360p draft) and prints the `edit.py ... --res 256x144` command to cut it. Subtitles scale with the height, so they are tiny at 144p.
 - 2026-11-28: Singles in two-character scenes often had the other character's head filling the frame → auto_frame now casts rays from the camera across the frame (centre, sides, top) and swings `az` by ±15…80° until no other character is in front. A single centre ray from the subject wasn't enough: it hits the subject's own hair first, and blockers sit off-centre.
 - 2026-11-28: Over-the-shoulder (`over=`) pushed further back went behind walls (the wall clamp is skipped for over shots) → keep the original distance; prefer an angled single (`az` ±30–40) when the near head is too big.
 - 2026-11-28: Rigify leg FK on these rigs: **+X on `thigh_fk` swings the leg backward** → `LEG_X = -1` in shot.py. With the wrong sign, sitting characters sank into the furniture.

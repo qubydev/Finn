@@ -134,8 +134,8 @@ video1/                          (workspace root; the name is historical)
 | `align.py <p>` | Script ↔ transcript alignment → `timeline.json` + per-line clips for lip-sync. Prints the match rate and stretches to check. |
 | `parts.py <p> [--target 240 --min 180 --max 300]` | Splits into parts at natural places and creates the `partN/` folders. |
 | `shot.py -- <p>/partN <shot> [--draft\|--preview] [--still] [--save]` | Builds and renders one shot. Lip-sync, blinks, breathing, nods, depth of field, dust and a face key light are automatic. `--save` writes a render-ready 1080p `.blend`. The field reference is at the top of the file; the `EXPR` and `POSES` tables are there too. |
-| `render_queue.py <p>/partN [--draft] [shots…]` | Renders shots one at a time at low priority, with live `progress.txt`. |
-| `edit.py <p>/partN [--draft] [--from s001 --to s020] [--out name]` | Cut + voice-over + burned-in subtitles → `edit/<name>.mp4`. |
+| `render_queue.py <p>/partN [--draft] [--res WxH] [--seconds N] [shots…]` | Renders shots one at a time at low priority, with live `progress.txt`. `--res 256x144` renders any size into its own folders (other renders are kept); `--seconds 10` only the shots in the first N seconds. Prints the matching `edit.py` command at the end. |
+| `edit.py <p>/partN [--draft] [--res WxH] [--seconds N] [--from s001 --to s020] [--out name]` | Cut + voice-over + burned-in subtitles → `edit/<name>.mp4`. |
 | `export_part.py <p>/partN` | Hand-off: `blend/*.blend` + `render_final.py` for the user. |
 | `fetch_polyhaven.py` | Downloads the CC0 models / textures / HDRIs listed in it. |
 | `tts.py <p>` | *Optional:* placeholder AI voices (Fish Audio free model) when no user voice-over exists yet. |
