@@ -4,7 +4,7 @@ Installs what's missing (Blender, libraries, Poly Haven assets), writes .env fro
 variables, then opens the render app and prints a public link: the gradio share link, or a Cloudflare quick tunnel
 (https://….trycloudflare.com, no account needed) when gradio's share server refuses the connection.
 """
-import os, re, stat, subprocess, sys, threading, urllib.request
+import logging, os, re, stat, subprocess, sys, threading, traceback, urllib.request
 
 REPO = os.path.dirname(os.path.abspath(__file__))
 CLOUDFLARED = '/content/cloudflared'
@@ -33,6 +33,16 @@ def cloudflare_tunnel(port):
     threading.Thread(target=lambda: [None for _ in p.stdout], daemon=True).start()   # keep draining its log
     return url
 
+
+class QuietUploadProgress(logging.Filter):
+    """Cloudflare passes an upload on only once it has all of it, so gradio's upload-progress check times out
+    (harmless: the upload itself goes through). Hide that one traceback."""
+    def filter(self, record):
+        e = record.exc_info[1] if record.exc_info else None
+        return not (e and 'get_upload_progress' in ''.join(traceback.format_tb(e.__traceback__)))
+
+
+logging.getLogger('uvicorn.error').addFilter(QuietUploadProgress())
 
 sys.path.insert(0, os.path.join(REPO, 'src', 'tools'))
 import colab_app
