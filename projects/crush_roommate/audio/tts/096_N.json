@@ -1,1 +1,0 @@
-{"key": {"text": "You jump out of bed.", "voice": "a9ctrj1bOJsjnKNK157G", "model": "eleven_multilingual_v2", "settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.25}}, "words": [["You", 0.0, 0.174], ["jump", 0.232, 0.383], ["out", 0.43, 0.511], ["of", 0.546, 0.592], ["bed.", 0.639, 0.975]]}

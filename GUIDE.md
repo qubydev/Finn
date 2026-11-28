@@ -125,9 +125,9 @@ video1/                          (workspace root; the name is historical)
 | `prepare_script.py <p>` | Checks script + `cast.json` (quote count, speakers, length) and writes `script_tts.txt`. |
 | `voice.py <p> [--force]` | ElevenLabs voice track for the whole script (narrator + characters, `cast.json` `tts`), exact word timing, cached per line. Key `ELEVEN_LABS_API_KEY` in `.env` (it can't list voices, so ids go in cast.json). Progress: `audio/voice_progress.txt`. |
 | `stills.py <p>/partN [shots]` | One draft still per shot + `renders/stills_sheet.jpg` for the framing check. |
-| `make_job.py <p>/partN` | Exports a render job (`job.json`: project, part, quality, all shot specs) for the Colab app. |
+| `make_render_pack.py <p>/partN` | Zips one part's render job (`render.json`: project, part, quality, shot specs) + the project's audio for the Colab app. |
 | `colab_setup.py` | Sets up a fresh Google Colab / Linux GPU machine from a clone of the repo: Blender 5.3, headless EGL, gradio, Poly Haven assets, GPU test. |
-| `colab_app.py` | Gradio render app on Colab, run from the clone: pick part + quality (draft / 540p / 1080p), Start → progress, ETA, log, then the cut video to watch and download. Upload a job.json (make_job.py) to render shots not pushed yet. |
+| `colab_app.py` | Gradio render app (started by `colab.py`): upload a render pack, Start → progress, ETA, log, then the cut video to watch and download. Skips finished shots, so it resumes. |
 | `watch.py <p>/partN` | Live view of `renders/progress.txt` (replaces `watch -n 2 cat`). |
 | `sysutil.py` | Shared helpers: Blender path (`BLENDER` env var overrides), low-priority subprocesses, ffmpeg encoder choice per OS. |
 | `transcribe.py <p>` | Local Whisper (faster-whisper, `small.en`; `--model medium.en` for more accuracy). Run with `.venv/Scripts/python`. |
@@ -257,8 +257,9 @@ Every character has 2D sprite faces:
 ---
 
 ## 5b. Rendering on Google Colab
-The repo is on GitHub (`https://github.com/qubydev/Finn.git`, `main`): sources, docs, built library `.blend` files and each project's script, shots.py and voice track. Not in git (`.gitignore`): `.env`, `.venv`, Poly Haven downloads, references, renders, edits, `shots.json`.
-In Colab (T4 GPU): cell 1 clones the repo and sets env vars (`ELEVEN_LABS_API_KEY` etc.); cell 2 runs `python Finn/colab.py`, which installs what's missing (`colab_setup.py`), writes `.env` from the `*_API_KEY` env vars and opens the Gradio app. In the app: upload a **job.json** (or pick a part already in the repo), Start. A job is one JSON file: `{"project", "part", "quality": draft|preview|final, "shots": [shot specs as in shots.json]}`. Make it with `python src/tools/make_job.py <project>/<partN>` or have an agent write it; the project's voice track must be in the repo.
+- **Repo** (`https://github.com/qubydev/Finn.git`, `main`): only reusable things: code, docs, the built library `.blend` files (characters, sets, props), faces, fonts. Project audio, renders, edits, `.env` and Poly Haven downloads are not in git.
+- **Render pack** (everything for one video part): `python src/tools/make_render_pack.py <project>/<partN> [--quality draft|preview|final]` → `projects/<project>/<partN>/render_pack.zip` (~38 MB for crush_roommate part1): `render.json` `{"project", "part", "quality", "shots": [shot specs]}` + `audio/vo.wav`, `audio/timeline.json`, `audio/lines/`.
+- **Colab** (T4 GPU): clone the repo, set env vars, run `python Finn/colab.py`. It installs what's missing (`colab_setup.py`), writes `.env` from `*_API_KEY` env vars and opens the Gradio app. Upload the render pack, Start, download the video.
 
 ## 6. Rules of thumb
 - Draft first. Hand off for the final render only after the user approves the part.

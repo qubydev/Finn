@@ -1,1 +1,0 @@
-{"key": {"text": "Is that a cartoon duck?", "voice": "cgSgspJ2msm6clMCkdW9", "model": "eleven_multilingual_v2", "settings": {"stability": 0.35, "similarity_boost": 0.75, "style": 0.5}}, "words": [["Is", 0.0, 0.209], ["that", 0.255, 0.395], ["a", 0.43, 0.453], ["cartoon", 0.488, 0.824], ["duck?", 0.882, 2.183]]}

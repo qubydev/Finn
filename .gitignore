@@ -23,17 +23,13 @@ projects/*/part*/renders/
 projects/*/part*/edit/
 projects/*/part*/blend/
 projects/*/part*/shots.json
-projects/*/part*/job.json
+projects/*/part*/render.json
+projects/*/part*/render_pack.zip
 projects/*/part*/render_final.py
 projects/*/colab/
 projects/*/transcribe_progress.txt
-projects/*/audio/*progress*.txt
-projects/*/audio/_build/
-projects/*/audio/_tts/
-projects/*/audio/dialogue/
-projects/*/audio/vo_source.wav
-projects/*/audio/voiceover.*
+projects/*/audio/
 
 # ---- kept on purpose (don't ignore):
 #   characters/ sets/ props/        built library .blend files, so a fresh clone renders without rebuilding
-#   projects/*/audio/vo.wav, timeline.json, transcript.json, lines/, tts/   the voice track + ElevenLabs cache
+# project audio is per-video: it stays on the PC and travels in the render pack (src/tools/make_render_pack.py)

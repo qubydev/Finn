@@ -1,10 +1,10 @@
 """
 Gradio render app. Started by colab.py (repo root); also runs locally: python src/tools/colab_app.py --local
-Upload a job.json (src/tools/make_job.py: project, part, quality, shots) or pick a part from the repo,
-then Start: renders every shot, cuts the video with voice-over + subtitles, shows it for download.
+Upload a render pack (src/tools/make_render_pack.py: render.json + the project's audio), then Start:
+renders every shot with the repo's library, cuts the video with voice-over + subtitles, shows it for download.
 Env: BLENDER (default /content/blender/blender), FINN_BLENDER_ARGS (default from /content/blender_args.txt).
 """
-import glob, json, os, shlex, shutil, subprocess, sys, threading, time
+import glob, json, os, shlex, shutil, subprocess, sys, threading, time, zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLENDER = os.environ.get('BLENDER', '/content/blender/blender')
@@ -21,41 +21,35 @@ LOCK = threading.Lock()
 
 
 def parts():
-    out = []
-    for f in glob.glob(os.path.join(REPO, 'projects', '*', 'part*', 'shots.py')) + \
-             glob.glob(os.path.join(REPO, 'projects', '*', 'part*', 'job.json')):
-        rel = os.path.relpath(os.path.dirname(f), os.path.join(REPO, 'projects')).replace(os.sep, '/')
-        if not rel.startswith('_'):
-            out.append(rel)
-    return sorted(set(out))
+    """parts loaded from render packs"""
+    return sorted(os.path.relpath(os.path.dirname(f), os.path.join(REPO, 'projects')).replace(os.sep, '/')
+                  for f in glob.glob(os.path.join(REPO, 'projects', '*', 'part*', 'render.json')))
 
 
-def take_job(path):
-    """a job.json (src/tools/make_job.py): {"project", "part", "quality"?, "shots": [...]} -> (ep, quality label)"""
-    job = json.load(open(path, encoding='utf-8'))
-    for k in ('project', 'part', 'shots'):
-        if k not in job:
-            raise ValueError('job file has no "%s"' % k)
-    if not os.path.exists(os.path.join(REPO, 'projects', job['project'], 'audio', 'timeline.json')):
-        raise ValueError('projects/%s/audio is not in the repo: push the voice track first' % job['project'])
+def take_pack(path):
+    """unpack a render pack into projects/<project>/ -> (ep, quality label)"""
+    with zipfile.ZipFile(path) as z:
+        job = json.loads(z.read('render.json'))
+        for k in ('project', 'part', 'shots'):
+            if k not in job:
+                raise ValueError('render.json has no "%s"' % k)
+        if 'audio/timeline.json' not in z.namelist() or 'audio/vo.wav' not in z.namelist():
+            raise ValueError('the pack has no audio/vo.wav + audio/timeline.json')
+        pd = os.path.join(REPO, 'projects', job['project'])
+        shutil.rmtree(os.path.join(pd, 'audio'), ignore_errors=True)
+        z.extractall(pd, [n for n in z.namelist() if n.startswith('audio/')])
     ep = '%s/%s' % (job['project'], job['part'])
-    pd = os.path.join(REPO, 'projects', ep); os.makedirs(pd, exist_ok=True)
-    json.dump(job, open(os.path.join(pd, 'job.json'), 'w', encoding='utf-8'))
+    partd = os.path.join(REPO, 'projects', ep); os.makedirs(partd, exist_ok=True)
+    json.dump(job, open(os.path.join(partd, 'render.json'), 'w', encoding='utf-8'))
     q = {'draft': 0, 'preview': 1, 'final': 2}.get(job.get('quality', 'draft'), 0)
     return ep, list(QUALITY)[q]
 
 
 def make_shots(ep):
-    """shots from an uploaded job.json, else generated from the part's shots.py"""
-    job = os.path.join(REPO, 'projects', ep, 'job.json')
-    if os.path.exists(job):
-        shots = json.load(open(job, encoding='utf-8'))['shots']
-        json.dump(shots, open(os.path.join(REPO, 'projects', ep, 'shots.json'), 'w', encoding='utf-8'))
-        return shots
-    r = subprocess.run([sys.executable, os.path.join(REPO, 'projects', ep, 'shots.py')], capture_output=True, text=True, cwd=REPO)
-    if r.returncode:
-        raise RuntimeError('shots.py failed:\n' + (r.stdout + r.stderr)[-1500:])
-    return json.load(open(os.path.join(REPO, 'projects', ep, 'shots.json'), encoding='utf-8'))
+    """the pack's shot list -> shots.json (what shot.py / edit.py read)"""
+    shots = json.load(open(os.path.join(REPO, 'projects', ep, 'render.json'), encoding='utf-8'))['shots']
+    json.dump(shots, open(os.path.join(REPO, 'projects', ep, 'shots.json'), 'w', encoding='utf-8'))
+    return shots
 
 
 def expected(s, draft):
@@ -202,17 +196,17 @@ def ui():
 
     def upload(path):
         try:
-            ep, ql = take_job(path)
+            ep, ql = take_pack(path)
         except Exception as e:
             return gr.update(), gr.update(), '❌ %s' % e
-        return gr.update(choices=parts(), value=ep), ql, '✅ job loaded\n\n' + info(ep)
+        return gr.update(choices=parts(), value=ep), ql, '✅ pack loaded\n\n' + info(ep)
 
     with gr.Blocks(title='Finn render') as demo:
         gr.Markdown('# 🎬 Finn render')
         with gr.Row():
             part = gr.Dropdown(label='Part', choices=parts(), value=(parts() or [None])[0], interactive=True)
             q = gr.Radio(list(QUALITY), value=list(QUALITY)[0], label='Quality')
-        up = gr.File(label='Upload a job.json', file_types=['.json'], type='filepath')
+        up = gr.File(label='Upload a render pack (.zip from make_render_pack.py)', file_types=['.zip'], type='filepath')
         msg = gr.Markdown()
         with gr.Accordion('Options', open=False):
             jobs = gr.Slider(1, 3, value=2, step=1, label='Blender jobs at once')
