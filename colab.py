@@ -44,7 +44,16 @@ class QuietUploadProgress(logging.Filter):
 
 logging.getLogger('uvicorn.error').addFilter(QuietUploadProgress())
 
+# %run reuses the notebook's Python: drop old app code, old gradio servers and old tunnels from a previous run
+for m in [m for m in sys.modules if m in ('colab_app', 'sysutil', 'scriptparse')]:
+    del sys.modules[m]
 sys.path.insert(0, os.path.join(REPO, 'src', 'tools'))
+import gradio as gr
+gr.close_all()
+try:
+    subprocess.run(['pkill', '-f', 'cloudflared tunnel'], stderr=subprocess.DEVNULL)
+except OSError:
+    pass
 import colab_app
 
 demo = colab_app.ui().queue(default_concurrency_limit=1)
