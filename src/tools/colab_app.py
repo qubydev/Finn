@@ -1,10 +1,10 @@
 """
 Gradio render app. Started by colab.py (repo root); also runs locally: python src/tools/colab_app.py --local
-Upload a part's shots.py (replaces that part's shot list) or a zip of a project folder (projects/<name>/...),
-pick part + quality, Start: renders every shot, cuts the video with voice-over + subtitles, shows it for download.
+Upload a job.json (src/tools/make_job.py: project, part, quality, shots) or pick a part from the repo,
+then Start: renders every shot, cuts the video with voice-over + subtitles, shows it for download.
 Env: BLENDER (default /content/blender/blender), FINN_BLENDER_ARGS (default from /content/blender_args.txt).
 """
-import glob, json, os, shlex, shutil, subprocess, sys, threading, time, zipfile
+import glob, json, os, shlex, shutil, subprocess, sys, threading, time
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLENDER = os.environ.get('BLENDER', '/content/blender/blender')
@@ -22,36 +22,36 @@ LOCK = threading.Lock()
 
 def parts():
     out = []
-    for f in sorted(glob.glob(os.path.join(REPO, 'projects', '*', 'part*', 'shots.py'))):
+    for f in glob.glob(os.path.join(REPO, 'projects', '*', 'part*', 'shots.py')) + \
+             glob.glob(os.path.join(REPO, 'projects', '*', 'part*', 'job.json')):
         rel = os.path.relpath(os.path.dirname(f), os.path.join(REPO, 'projects')).replace(os.sep, '/')
         if not rel.startswith('_'):
             out.append(rel)
-    return out
+    return sorted(set(out))
 
 
-def take_upload(path, ep):
-    """.py -> becomes <ep>/shots.py ; .zip -> a project folder, extracted into projects/. Returns a message."""
-    if path.endswith('.py'):
-        if not ep:
-            raise ValueError('pick the part this shots.py belongs to first')
-        shutil.copy(path, os.path.join(REPO, 'projects', ep, 'shots.py'))
-        return 'shots.py → projects/%s/shots.py' % ep
-    if path.endswith('.zip'):
-        with zipfile.ZipFile(path) as z:
-            names = [n for n in z.namelist() if not n.endswith('/')]
-            tops = {n.split('/')[0] for n in names}
-            if len(tops) == 1 and any('/' in n for n in names):
-                dest = os.path.join(REPO, 'projects')                       # zip holds <name>/...
-                if tops == {'projects'}:
-                    dest = REPO                                             # zip holds projects/<name>/...
-            else:
-                dest = os.path.join(REPO, 'projects', os.path.splitext(os.path.basename(path))[0])   # zip holds the folder's contents
-            z.extractall(dest)
-        return 'project unpacked into %s' % os.path.relpath(dest, REPO)
-    raise ValueError('upload a shots.py or a .zip of a project folder')
+def take_job(path):
+    """a job.json (src/tools/make_job.py): {"project", "part", "quality"?, "shots": [...]} -> (ep, quality label)"""
+    job = json.load(open(path, encoding='utf-8'))
+    for k in ('project', 'part', 'shots'):
+        if k not in job:
+            raise ValueError('job file has no "%s"' % k)
+    if not os.path.exists(os.path.join(REPO, 'projects', job['project'], 'audio', 'timeline.json')):
+        raise ValueError('projects/%s/audio is not in the repo: push the voice track first' % job['project'])
+    ep = '%s/%s' % (job['project'], job['part'])
+    pd = os.path.join(REPO, 'projects', ep); os.makedirs(pd, exist_ok=True)
+    json.dump(job, open(os.path.join(pd, 'job.json'), 'w', encoding='utf-8'))
+    q = {'draft': 0, 'preview': 1, 'final': 2}.get(job.get('quality', 'draft'), 0)
+    return ep, list(QUALITY)[q]
 
 
 def make_shots(ep):
+    """shots from an uploaded job.json, else generated from the part's shots.py"""
+    job = os.path.join(REPO, 'projects', ep, 'job.json')
+    if os.path.exists(job):
+        shots = json.load(open(job, encoding='utf-8'))['shots']
+        json.dump(shots, open(os.path.join(REPO, 'projects', ep, 'shots.json'), 'w', encoding='utf-8'))
+        return shots
     r = subprocess.run([sys.executable, os.path.join(REPO, 'projects', ep, 'shots.py')], capture_output=True, text=True, cwd=REPO)
     if r.returncode:
         raise RuntimeError('shots.py failed:\n' + (r.stdout + r.stderr)[-1500:])
@@ -200,22 +200,19 @@ def ui():
             return '❌ %s' % e
         return '`%s`: %d shots, %s of video.' % (ep, len(sh), hms(sh[-1]['t1'] - sh[0]['t0'])) if sh else '`%s` has no shots yet.' % ep
 
-    def upload(path, ep):
+    def upload(path):
         try:
-            msg = take_upload(path, ep)
+            ep, ql = take_job(path)
         except Exception as e:
-            return gr.update(), '❌ %s' % e
-        ps = parts()
-        pick = ep if ep in ps else (ps[0] if ps else None)
-        return gr.update(choices=ps, value=pick), '✅ %s\n\n%s' % (msg, info(pick))
+            return gr.update(), gr.update(), '❌ %s' % e
+        return gr.update(choices=parts(), value=ep), ql, '✅ job loaded\n\n' + info(ep)
 
     with gr.Blocks(title='Finn render') as demo:
         gr.Markdown('# 🎬 Finn render')
         with gr.Row():
             part = gr.Dropdown(label='Part', choices=parts(), value=(parts() or [None])[0], interactive=True)
             q = gr.Radio(list(QUALITY), value=list(QUALITY)[0], label='Quality')
-        up = gr.File(label='Upload a shots.py (for the part above) or a project folder .zip (optional)',
-                     file_types=['.py', '.zip'], type='filepath')
+        up = gr.File(label='Upload a job.json', file_types=['.json'], type='filepath')
         msg = gr.Markdown()
         with gr.Accordion('Options', open=False):
             jobs = gr.Slider(1, 3, value=2, step=1, label='Blender jobs at once')
@@ -240,7 +237,7 @@ def ui():
             for st, lg, vid in run(ep, quality, int(j), sk, (f or '').strip(), (l or '').strip()):
                 yield st, lg, vid, vid
 
-        up.upload(upload, [up, part], [part, msg])
+        up.upload(upload, up, [part, q, msg])
         part.change(info, part, msg)
         start_b.click(go, [part, q, jobs, skip, first, last], [status, logbox, video, dl])
         stop_b.click(lambda: stop() or '⏹ Stopping…', None, status)

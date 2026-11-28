@@ -23,6 +23,7 @@ projects/*/part*/renders/
 projects/*/part*/edit/
 projects/*/part*/blend/
 projects/*/part*/shots.json
+projects/*/part*/job.json
 projects/*/part*/render_final.py
 projects/*/colab/
 projects/*/transcribe_progress.txt
