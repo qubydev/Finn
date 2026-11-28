@@ -20,7 +20,9 @@ def project_dir(name):
     p = os.path.join(ROOT, 'projects', name)
     return p if os.path.isdir(p) else os.path.abspath(name)
 EPD = project_dir(EP)
-env = dict(l.strip().split('=', 1) for l in open(os.path.join(ROOT, '.env'), encoding='utf-8') if '=' in l)
+_envf = os.path.join(ROOT, '.env')
+env = dict(l.strip().split('=', 1) for l in open(_envf, encoding='utf-8') if '=' in l) if os.path.exists(_envf) else {}
+env.update({k: v for k, v in os.environ.items() if k.endswith('_API_KEY') or k.startswith('FISH_AUDIO')})   # env vars win (Colab)
 KEY = env['FISH_AUDIO_API_KEY']
 MODEL = env.get('FISH_AUDIO_MODEL', 's2.1-pro-free')
 cfg = json.load(open(os.path.join(EPD, 'voices.json'), encoding='utf-8'))

@@ -65,4 +65,4 @@ for extra in ([], ['--gpu-backend', 'opengl']):
 open('/content/blender_args.txt', 'w').write(' '.join(chosen or []))
 if chosen is None:
     raise SystemExit('EEVEE is not running on the GPU. Check the runtime has a GPU; send the output above.')
-print('\nREADY in %.0f s. Launch the app: python %s/src/tools/colab_app.py' % (time.time() - t0, REPO))
+print('\nREADY in %.0f s. Launch: python %s/colab.py' % (time.time() - t0, REPO))

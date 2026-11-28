@@ -126,7 +126,7 @@ video1/                          (workspace root; the name is historical)
 | `voice.py <p> [--force]` | ElevenLabs voice track for the whole script (narrator + characters, `cast.json` `tts`), exact word timing, cached per line. Key `ELEVEN_LABS_API_KEY` in `.env` (it can't list voices, so ids go in cast.json). Progress: `audio/voice_progress.txt`. |
 | `stills.py <p>/partN [shots]` | One draft still per shot + `renders/stills_sheet.jpg` for the framing check. |
 | `colab_setup.py` | Sets up a fresh Google Colab / Linux GPU machine from a clone of the repo: Blender 5.3, headless EGL, gradio, Poly Haven assets, GPU test. |
-| `colab_app.py` | Gradio render app on Colab, run from the clone: pick part + quality (draft / 540p / 1080p), Start → progress, ETA, log, then the cut video to watch and download. Pull latest = git pull. Renders and videos go to Google Drive when mounted, so it resumes across sessions. |
+| `colab_app.py` | Gradio render app on Colab, run from the clone: pick part + quality (draft / 540p / 1080p), Start → progress, ETA, log, then the cut video to watch and download. Upload a part's shots.py or a project folder .zip to render something not pushed yet. |
 | `watch.py <p>/partN` | Live view of `renders/progress.txt` (replaces `watch -n 2 cat`). |
 | `sysutil.py` | Shared helpers: Blender path (`BLENDER` env var overrides), low-priority subprocesses, ffmpeg encoder choice per OS. |
 | `transcribe.py <p>` | Local Whisper (faster-whisper, `small.en`; `--model medium.en` for more accuracy). Run with `.venv/Scripts/python`. |
@@ -256,10 +256,8 @@ Every character has 2D sprite faces:
 ---
 
 ## 5b. Rendering on Google Colab
-The repo is on GitHub (`https://github.com/qubydev/Finn.git`, branch `main`). What is in git: sources, docs, the built library `.blend` files, and each project's script, shots.py and voice track. What is not (see `.gitignore`): `.env`, `.venv`, Poly Haven downloads, references, renders, edits, `shots.json`.
-1. On the PC: commit and push your changes (`git add -A`, `git commit -m "..."`, `git push`).
-2. In Colab (T4 GPU runtime), three cells: clone or pull the repo and run `python Finn/src/tools/colab_setup.py`; mount Google Drive (optional, keeps renders); `python Finn/src/tools/colab_app.py` and open the gradio.live link.
-3. In the app: Pull latest → pick part + quality → Start.
+The repo is on GitHub (`https://github.com/qubydev/Finn.git`, `main`): sources, docs, built library `.blend` files and each project's script, shots.py and voice track. Not in git (`.gitignore`): `.env`, `.venv`, Poly Haven downloads, references, renders, edits, `shots.json`.
+In Colab (T4 GPU): cell 1 clones the repo and sets env vars (`ELEVEN_LABS_API_KEY` etc.); cell 2 runs `python Finn/colab.py`, which installs what's missing (`colab_setup.py`), writes `.env` from the `*_API_KEY` env vars and opens the Gradio app. In the app: pick part + quality, optionally upload a new `shots.py` or a project folder `.zip`, Start.
 
 ## 6. Rules of thumb
 - Draft first. Hand off for the final render only after the user approves the part.

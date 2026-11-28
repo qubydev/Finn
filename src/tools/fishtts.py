@@ -6,7 +6,9 @@ synth(text, voice_id, out_wav) -> trimmed 48 kHz mono wav (cached by the caller)
 import json, os, subprocess, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-_env = dict(l.strip().split('=', 1) for l in open(os.path.join(ROOT, '.env'), encoding='utf-8') if '=' in l)
+_envf = os.path.join(ROOT, '.env')
+_env = dict(l.strip().split('=', 1) for l in open(_envf, encoding='utf-8') if '=' in l) if os.path.exists(_envf) else {}
+_env.update({k: v for k, v in os.environ.items() if k.endswith('_API_KEY') or k.startswith('FISH_AUDIO')})   # env vars win (Colab)
 KEY = _env['FISH_AUDIO_API_KEY']
 MODEL = _env.get('FISH_AUDIO_MODEL', 's2.1-pro-free')
 
