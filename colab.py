@@ -11,6 +11,12 @@ CLOUDFLARED = '/content/cloudflared'
 
 if not (os.path.exists('/content/blender/blender') and os.path.exists('/content/blender_args.txt')):
     subprocess.run([sys.executable, os.path.join(REPO, 'src', 'tools', 'colab_setup.py')], check=True)
+elif not os.path.isdir(os.path.join(REPO, 'assets', 'polyhaven', 'textures')):
+    # Blender is installed but this is a fresh clone (rm -rf Finn removes the textures): fetch them again
+    print('Downloading Poly Haven assets (~475 MB) into the fresh clone...', flush=True)
+    subprocess.run([sys.executable, os.path.join(REPO, 'src', 'tools', 'fetch_polyhaven.py')], check=True,
+                   stdout=subprocess.DEVNULL)
+    print('Poly Haven assets ready.', flush=True)
 
 keys = {k: v for k, v in os.environ.items() if k.endswith('_API_KEY')}
 if keys:

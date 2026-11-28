@@ -110,6 +110,9 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
         return '\n'.join(log[-400:])
     flag, suf, vname = QUALITY[quality]
     draft = flag == '--draft'
+    if not os.path.isdir(os.path.join(REPO, 'assets', 'polyhaven', 'textures')):
+        msg = 'Poly Haven textures are missing (assets/polyhaven). Re-run colab.py, it downloads them.'
+        yield '❌ ' + msg, L(msg), None; return
     try:
         shots = make_shots(ep)
     except Exception as e:
