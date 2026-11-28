@@ -36,8 +36,7 @@ def take_pack(path):
         if 'audio/timeline.json' not in z.namelist() or 'audio/vo.wav' not in z.namelist():
             raise ValueError('the pack has no audio/vo.wav + audio/timeline.json')
         pd = os.path.join(REPO, 'projects', job['project'])
-        shutil.rmtree(os.path.join(pd, 'audio'), ignore_errors=True)
-        z.extractall(pd, [n for n in z.namelist() if n.startswith('audio/')])
+        z.extractall(pd, [n for n in z.namelist() if n.startswith('audio/')])      # overwrite only; never delete
     ep = '%s/%s' % (job['project'], job['part'])
     partd = os.path.join(REPO, 'projects', ep); os.makedirs(partd, exist_ok=True)
     json.dump(job, open(os.path.join(partd, 'render.json'), 'w', encoding='utf-8'))
@@ -81,6 +80,7 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
     log = []
     def L(msg):
         log.append(time.strftime('%H:%M:%S ') + msg)
+        print(log[-1], flush=True)                 # also in the Colab cell
         return '\n'.join(log[-400:])
     flag, suf, vname = QUALITY[quality]
     draft = flag == '--draft'
@@ -182,6 +182,30 @@ def stop():
             pass
 
 
+VIEW = {'status': '', 'log': '', 'video': None, 'busy': False}
+
+
+def start_bg(ep, quality, jobs, skip_done, first, last):
+    """run the render in a background thread; the page polls VIEW (tunnels like trycloudflare buffer streamed updates)"""
+    if VIEW['busy']:
+        return 'Already running.'
+    if not ep:
+        return 'Upload a render pack (or pick a part) first.'
+    VIEW.update(busy=True, status='### Starting…', log='', video=None)
+
+    def work():
+        try:
+            for st, lg, vid in run(ep, quality, jobs, skip_done, first, last):
+                VIEW.update(status=st, log=lg, video=vid or VIEW['video'])
+        except Exception as e:
+            VIEW['status'] = '❌ %s' % e
+            print('render failed:', e, flush=True)
+        finally:
+            VIEW['busy'] = False
+    threading.Thread(target=work, daemon=True).start()
+    return VIEW['status']
+
+
 def ui():
     import gradio as gr
 
@@ -223,18 +247,29 @@ def ui():
         with gr.Accordion('Log', open=False):
             logbox = gr.Textbox(lines=18, max_lines=18, show_label=False, autoscroll=True)
 
-        def go(ep, quality, j, sk, f, l):
-            if STATE['running']:
-                yield 'Already running.', gr.update(), None, None; return
-            if not ep:
-                yield 'Pick a part first.', '', None, None; return
-            for st, lg, vid in run(ep, quality, int(j), sk, (f or '').strip(), (l or '').strip()):
-                yield st, lg, vid, vid
+        shown = gr.State(None)                     # video path this page already shows
+        timer = gr.Timer(2)
 
-        up.upload(upload, up, [part, q, msg])
-        part.change(info, part, msg)
-        start_b.click(go, [part, q, jobs, skip, first, last], [status, logbox, video, dl])
-        stop_b.click(lambda: stop() or '⏹ Stopping…', None, status)
+        def go(ep, quality, j, sk, f, l):
+            return start_bg(ep, quality, int(j), sk, (f or '').strip(), (l or '').strip())
+
+        def poll(cur):
+            v = VIEW['video']
+            if v == cur:
+                return VIEW['status'], VIEW['log'], gr.update(), gr.update(), cur
+            return VIEW['status'], VIEW['log'], v, v, v
+
+        def refresh(cur):
+            ps = parts()
+            return gr.update(choices=ps, value=cur if cur in ps else (ps[0] if ps else None))
+
+        # every event is a short plain request (queue=False): nothing relies on a long-lived stream
+        demo.load(refresh, part, part, queue=False)
+        up.upload(upload, up, [part, q, msg], queue=False)
+        part.change(info, part, msg, queue=False)
+        start_b.click(go, [part, q, jobs, skip, first, last], status, queue=False)
+        stop_b.click(lambda: stop() or '⏹ Stopping…', None, status, queue=False)
+        timer.tick(poll, shown, [status, logbox, video, dl, shown], queue=False)
     return demo
 
 
