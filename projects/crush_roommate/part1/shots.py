@@ -1082,9 +1082,10 @@ shot(C(200), C(201), dict(on='jace', frame='MS', az=0, el=-12, lens=30, fstop=2.
 # J "Seriously? You two?"
 shot(C(201), C(202), dict(on='jace', frame='MCU', az=20, lens=45, fstop=1.8, focus='jace', motion='static'), [mk(JS, expr='smirk', look='finn', speaks='J'), mk(FS, expr='nervous', look='jace'), mk(RS, expr='neutral', look='jace')], **CON)
 # "Rosie moves closer to you."
+RCL = [36.12, 4.17, 0]     # 'moves closer': a step forward to his side, head 0.46 m from his (0.30 m side by side made the heads intersect)
 shot(C(202), C(203), dict(on=['finn', 'rosie'], frame='MS', az=0, lens=32, fstop=2.2, focus='rosie', motion='push'),
-     [mk(FS, expr='nervous', look='jace'), mk(RS, expr='smirk', look='jace', keys=[[0.2, {'pos': [36.05, 4.42, 0], 'ease': 8}]])], **CON)
-RS2 = mk(RS, pos=[36.05, 4.42, 0])
+     [mk(FS, expr='nervous', look='jace'), mk(RS, expr='smirk', look='jace', keys=[[0.2, {'pos': RCL, 'ease': 8}]])], **CON)
+RS2 = mk(RS, pos=RCL)
 # R "Seriously."
 shot(C(203), C(204), dict(on='rosie', frame='CU', az=15, lens=55, fstop=1.6, focus='rosie', motion='push'), [mk(RS2, expr='smirk', look='jace', speaks='R'), mk(FS, expr='nervous', look='jace')], **CON)
 # J "Come on, Rosie. You don't have to pretend just to make me jealous."
