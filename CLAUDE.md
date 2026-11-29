@@ -4,8 +4,10 @@ This workspace makes many animated videos with one recurring cast and one visual
 
 ## The pipeline (follow it)
 1. **Script:** you write `projects/<name>/script.md` + `cast.json`, then run `prepare_script.py` (checks quotes).
-2. **Voice-over:** you generate it with ElevenLabs: `voice.py <name>` (`cast.json` `"voiceover": "generated"`, `tts.voices`; narrator `a9ctrj1bOJsjnKNK157G`). Exact word timing comes from the API, no Whisper needed. (Old path, only if the user records audio: `transcribe.py` + `align.py`.)
-3. **Parts:** `parts.py`. Parts are about 4 min, cut at natural places.
+2. **Voice-over:** ALL voices (narrator + every character) are ElevenLabs, never Fish Audio (retired). You generate it: `voice.py <name>` (`cast.json` `"voiceover": "generated"`, `tts.voices`; narrator `a9ctrj1bOJsjnKNK157G`). Exact word timing comes from the API, no Whisper needed. (Old path, only if the user records audio: `transcribe.py` + `align.py`.)
+2a. **Sound effects:** never let the narrator read a sound ("BEEP"): write `[SFX: name]` in the script (assets/sfx/, `make_sfx.py`).
+2b. **Script changed later (lines cut / added)?** Copy `audio/timeline.json` aside BEFORE `voice.py`, then `python3 src/tools/retime_shots.py <name>/partN <old timeline copy>`: shots follow the new lines, shots of cut lines are deleted.
+3. **Parts:** one part = one chunk of story the user gives, however long. Never split a chunk the user gave into several parts. When the user gives the next chunk, append it to `script.md` after a line `# Part N`, then run `parts.py` (it cuts exactly at those markers). A script with no markers is one single part (the user's full scripts are made as one part).
 4. **Each part, in order:**
    - write `partN/shots.py` with times from `C(line)` / `W(line, word)`, never raw seconds
    - check framing with stills (`python src/tools/stills.py <name>/partN`, look at `renders/stills_sheet.jpg`)
@@ -13,6 +15,7 @@ This workspace makes many animated videos with one recurring cast and one visual
    - send the draft and wait for the user's review
    - fix, re-render only the changed shots, re-cut
    - move to the next part only when the user approves
+4b. **Render on Colab (the user asks for a "render zip" / "render pack"):** follow `docs/render_pack.md` (or `docs/render_pack_for_agents.md`): `python src/tools/make_render_pack.py <name>/partN --quality draft`, and make sure the repo has the library the shots use (built + pushed).
 5. **Hand-off:** `export_part.py <name>/partN` produces render-ready 1080p `.blend` files + `render_final.py`. The **user** renders finals; don't run final renders unless asked.
 
 ## Where things go

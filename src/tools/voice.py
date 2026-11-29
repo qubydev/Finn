@@ -11,7 +11,8 @@ How it works:
     alignment gives exact word times, which are split back into the script's sentence lines
   - each quote is generated on its own with the speaker's voice (the narration around it is sent as context)
   - clips are trimmed, levelled and stitched in script order with fixed pauses (GAPS below)
-Cache: audio/tts/NNN_<spk>.wav + .json (text, voice, model, words). Changed lines are regenerated, the rest reused.
+Cache: audio/tts/by_key/<sha1>.wav + .json, one file per (text, voice, model, settings), never overwritten:
+cutting / inserting lines or changing one voice only costs API credits for new text. Each clip is checked against its line.
 Output (same as align.py): audio/vo.wav, audio/timeline.json, audio/lines/NNN_<spk>.wav
 Progress: audio/voice_progress.txt
 """
@@ -34,7 +35,12 @@ cfg = cast.get('tts', {})
 VOICES = cfg.get('voices', {})
 MODEL = cfg.get('model', 'eleven_multilingual_v2')
 SETTINGS = cfg.get('settings', {})
+SFXD = os.path.join(ROOT, 'assets', 'sfx')
 for l in lines:
+    if l['spk'] == 'SFX':
+        if not os.path.exists(os.path.join(SFXD, l['text'] + '.wav')):
+            raise SystemExit('missing sound effect assets/sfx/%s.wav (make it with src/tools/make_sfx.py)' % l['text'])
+        continue
     if l['spk'] not in VOICES:
         raise SystemExit('cast.json tts.voices has no voice for speaker %s' % l['spk'])
 # pauses (s) after a clip, by what comes next
@@ -57,7 +63,9 @@ def ctx(k, step):
     out = []
     j = k + step
     while 0 <= j < len(chunks) and len(' '.join(out)) < 300:
-        out.append(chunks[j]['text']); j += step
+        if chunks[j]['spk'] != 'SFX':          # sound effects are not text
+            out.append(chunks[j]['text'])
+        j += step
     return ' '.join(out[::step] if step < 0 else out)
 
 
@@ -69,31 +77,49 @@ def level(src, dst):
     return -20.0 - mean
 
 
+# content-addressed cache: every clip lives ONCE in audio/tts/by_key/<sha1 of key>.wav + .json and is never overwritten.
+# key = text + voice + model + settings, so cutting / inserting lines (or changing one voice) only pays for new text.
+# (The old audio/tts/NNN_<spk> files are migrated in; each one's json and wav always travel together.)
+import glob as _glob, hashlib as _hl, shutil as _sh
+kd = os.path.join(td, 'by_key'); os.makedirs(kd, exist_ok=True)
+khash = lambda key: _hl.sha1(json.dumps(key, sort_keys=True).encode()).hexdigest()[:20]
+for _m in _glob.glob(os.path.join(td, '*.json')):
+    try:
+        _d = json.load(open(_m, encoding='utf-8')); _h = os.path.join(kd, khash(_d['key']))
+        if os.path.exists(_m[:-5] + '.wav') and not os.path.exists(_h + '.wav'):
+            _sh.copy(_m[:-5] + '.wav', _h + '.wav'); _sh.copy(_m, _h + '.json')
+    except Exception:
+        pass
 done = 0
 for k, c in enumerate(chunks):
-    first = c['ids'][0]
-    base = os.path.join(td, '%03d_%s' % (first, c['spk']))
+    if c['spk'] == 'SFX':                       # sound effect: no TTS, the file itself
+        c['src'] = os.path.join(kd, 'sfx_' + c['text'] + '.wav')
+        subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', os.path.join(SFXD, c['text'] + '.wav'), '-ar', '48000', '-ac', '1', c['src']], check=True)
+        c['words'] = [[c['text'], 0.0, round(duration(c['src']), 3)]]
+        done += 1
+        continue
     key = {'text': c['text'], 'voice': VOICES[c['spk']], 'model': MODEL, 'settings': SETTINGS.get(c['spk'])}
-    meta = base + '.json'
-    if not FORCE and os.path.exists(base + '.wav') and os.path.exists(meta) and json.load(open(meta, encoding='utf-8')).get('key') == key:
-        c['words'] = json.load(open(meta, encoding='utf-8'))['words']
-    else:
+    h = os.path.join(kd, khash(key)); c['src'] = h + '.wav'
+    if FORCE or not (os.path.exists(h + '.wav') and os.path.exists(h + '.json')):
         print('  eleven %s  %s' % (c['spk'], c['text'][:70]))
-        words = synth(c['text'], VOICES[c['spk']], base + '.wav', MODEL, prev=ctx(k, -1), nxt=ctx(k, 1),
+        words = synth(c['text'], VOICES[c['spk']], h + '.wav', MODEL, prev=ctx(k, -1), nxt=ctx(k, 1),
                       settings=SETTINGS.get(c['spk']))
-        json.dump({'key': key, 'words': words}, open(meta, 'w', encoding='utf-8'))
-        c['words'] = words
+        json.dump({'key': key, 'words': words}, open(h + '.json', 'w', encoding='utf-8'))
+    m = json.load(open(h + '.json', encoding='utf-8'))
+    if m['key'] != key or len(m['words']) != len(c['text'].split()):      # never stitch a clip of the wrong line
+        raise SystemExit('cache mismatch for %s: %r' % (h, c['text'][:60]))
+    c['words'] = m['words']
     done += 1
     open(PROG, 'w', encoding='utf-8').write('voice %d/%d clips  %.0f%%\n' % (done, len(chunks), 100.0 * done / len(chunks)))
 
 # stitch
 segs, timeline, t = [], [], 0.0
 for k, c in enumerate(chunks):
-    src = os.path.join(td, '%03d_%s.wav' % (c['ids'][0], c['spk']))
+    src = c['src']
     ws = c['words']
     a = max(0.0, ws[0][1] - 0.04); b = min(duration(src), ws[-1][2] + 0.14)
     seg = os.path.join(bd, 'c%03d.wav' % k)
-    gain = level(src, seg)
+    gain = 0.0 if c['spk'] == 'SFX' else level(src, seg)
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', '%.3f' % a, '-to', '%.3f' % b, '-i', src,
                     '-af', 'volume=%.2fdB,afade=t=in:d=0.02,afade=t=out:st=%.3f:d=0.05' % (gain, max(0, b - a - 0.05)),
                     '-ar', '48000', '-ac', '1', seg], check=True)

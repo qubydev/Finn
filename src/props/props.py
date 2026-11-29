@@ -37,6 +37,22 @@ ITEMS = [
     ('Phone_Text', phone_text, {}),
     ('Gamepad', gamepad, {}),
     ('Pillow', pillow, {}),
+    ('Keys', keys, {}),
+    ('FryingPan', frying_pan, {}),
+    ('Fries', fries, {}),
+    ('Phone_Call_Landlord', phone_call, dict(caller='Landlord')),
+    ('Phone_Call_LeoRing', phone_call, dict(caller='Leo')),
+    ('Phone_Emoji', phone_emoji, {}),
+    ('Phone_Blocked', phone_blocked, {}),
+    ('DecoPillows', deco_pillows, {}),
+    ('HotSauce', hot_sauce, {}),
+    ('RedCup', red_cup, {}),
+    ('MovingBox_Rosie', moving_box, dict(label='ROSIE')),
+    ('Sketch_Window', sketch_page, dict(img='window')),
+    ('Sketch_Laugh', sketch_page, dict(img='laugh')),
+    ('Sketch_Hoodie', sketch_page, dict(img='hoodie')),
+    ('Sketch_Dance', sketch_page, dict(img='dance')),
+    ('Sketch_Sleep', sketch_page, dict(img='sleep', caption="I wish she'd stay.")),
     # kitchen
     ('CerealBowl', cereal_bowl, {}),
     ('CerealBox', cereal_box, {}),
@@ -74,9 +90,10 @@ ITEMS = [
     ('Acc_FaceMask', None, {}),
     ('Acc_ClayStripe', None, {}),
     ('Acc_TowelTurban', None, {}),
+    ('Acc_Headphones', None, {}),
 ]
 BIG = {'Car': 5.0, 'Tree': 3.0, 'Blanket': 1.5, 'PromposalPoster': 1.2, 'Acc_FaceMask': 0.8,
-       'Acc_ClayStripe': 0.8, 'Acc_TowelTurban': 0.8}
+       'Acc_ClayStripe': 0.8, 'Acc_TowelTurban': 0.8, 'Acc_Headphones': 0.8, 'DecoPillows': 2.0}
 
 x, y, row_h = 0.0, 0.0, 0.0
 for nm, fn, kw in ITEMS:
@@ -86,7 +103,8 @@ for nm, fn, kw in ITEMS:
     c = room('PROP_' + nm)
     loc = Vector((x + w / 2, y + w / 2, 0))
     if fn is None:
-        g = {'Acc_FaceMask': face_mask, 'Acc_ClayStripe': clay_stripe, 'Acc_TowelTurban': towel_turban}[nm](name=nm)
+        g = {'Acc_FaceMask': face_mask, 'Acc_ClayStripe': clay_stripe, 'Acc_TowelTurban': towel_turban,
+             'Acc_Headphones': headphones}[nm](name=nm)
         g.location = loc
     else:
         g = fn(loc=tuple(loc), name=nm, **kw)

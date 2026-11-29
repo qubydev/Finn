@@ -1,8 +1,11 @@
 """
-Split a project's voice-over into parts of about 4 minutes, cut at natural places, and create a folder per part.
-  python src/tools/parts.py <project> [--target 240] [--min 180] [--max 300]
-Cut quality: scene break ('***' in the script) > paragraph end > sentence end, plus a longer pause scores higher.
-Never cuts inside a line, and prefers not to cut in the middle of a dialogue exchange.
+Split a project's voice-over into parts and create a folder per part.
+  python3 src/tools/parts.py <project> [--auto --target 240 --min 180 --max 300]
+DEFAULT (the user's rule): ONE PART PER CHUNK OF STORY THE USER GIVES. Each chunk starts with a line '# Part N' in
+script.md (the first chunk needs no marker). Parts are cut exactly there, whatever their length. Never split a chunk
+the user gave into several parts unless the user asks.
+No markers = the whole script is ONE part (the user's rule). Only with --auto (the user asked for it): about-4-minute parts cut at natural places
+(scene break > paragraph end > sentence end, longer pauses score higher, never inside a dialogue exchange).
 Output: projects/<project>/parts.json  [{part, t0, t1, first_line, last_line}]
         projects/<project>/partN/ (shots.py stub from projects/_template, renders/, edit/) if missing
 """
@@ -12,7 +15,7 @@ TRANSITIONS = (r"^(that night|the next (morning|day|night)|later|later that|mean
                r"that (morning|evening|afternoon)|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)|"
                r"okay, let's go back|one (week|month) later)")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/tools')
-from scriptparse import project_dir
+from scriptparse import project_dir, parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 pd = project_dir(ROOT, sys.argv[1])
@@ -38,9 +41,17 @@ def score(i):
     return s
 
 parts, start_line, t0 = [], 0, 0.0
-while True:
+marks = [l.get('part', 1) for l in parse(pd)[0]]
+if len(marks) == len(tl) and max(marks) > 1:          # the user's chunks
+    for p_ in sorted(set(marks)):
+        ids = [i for i, m in enumerate(marks) if m == p_]
+        parts.append((ids[0], ids[-1]))
+if not parts and '--auto' not in sys.argv:            # no markers: the whole script is ONE part (never auto-split)
+    parts.append((0, len(tl) - 1))
+auto = not parts
+while auto:
     if total - t0 <= MAX:
-        parts.append((start_line, len(tl) - 1)); break
+        parts.append((start_line, len(tl) - 1)); auto = False; break
     cands = [i for i in range(start_line, len(tl) - 1) if MIN <= tl[i]['end'] - t0 <= MAX]
     best = max(cands, key=lambda i: score(i) - abs(tl[i]['end'] - t0 - TARGET) / 30.0)
     parts.append((start_line, best))

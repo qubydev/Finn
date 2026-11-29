@@ -40,7 +40,7 @@ tl = json.load(open(os.path.join(AUD, 'timeline.json'), encoding='utf-8'))
 T0, T1 = shots[0]['t0'], shots[-1]['t1']
 
 # ---- subtitle chunks -------------------------------------------------------------------------------
-words = [w for l in tl for w in l['words']]
+words = [w for l in tl if l['spk'] != 'SFX' for w in l['words']]          # sound effects get no subtitles
 chunks, cur = [], []
 for w, s, e in words:
     cur.append((w, s, e))

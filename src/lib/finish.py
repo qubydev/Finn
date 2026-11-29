@@ -107,7 +107,7 @@ def face_drivers():
 # ---------------------------------------------------------------------------------------------------
 import json as _json
 FACE_DIR = os.path.join(ROOT, 'assets', 'faces')
-FEMALE = {'girl_lead', 'mom', 'mrs_hart'}
+FEMALE = {'girl_lead', 'mom', 'mrs_hart', 'student_mia'}
 
 def _decal_mat(name, atlas_key):
     meta = _json.load(open(os.path.join(FACE_DIR, 'atlas.json'), encoding='utf-8'))[atlas_key]
@@ -235,5 +235,6 @@ def finalize():
         relight_toon()
         apply_look('day_in')
     rig.show_in_front = True
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)      # a new character's folder may not exist yet
     bpy.ops.wm.save_as_mainfile(filepath=OUT)
     print("SAVED", OUT)

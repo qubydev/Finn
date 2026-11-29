@@ -14,7 +14,9 @@ Format: `- YYYY-MM-DD: what happened → what to do instead (where it's handled)
 - 2026-11-28 (review 1): Camera needs life like the reference: slow eased dolly / truck with parallax, push-ins, slight orbits, crane, and punch zooms on jokes; no jitter. The default `motion` is chosen per framing.
 - 2026-11-28 (review 1): The user records the **narration only** in their own TTS; dialogue uses Fish Audio voices. Give them `narration_tts.txt` first.
 - 2026-11-28: The user makes the voice-over themselves from the script. The AI handles transcribing, aligning, cutting into parts, shots and 360p drafts. The user does the final 1080p render (`export_part.py`).
-- 2026-11-28: Each part is about 4 min, cut at natural places, and gets a 360p draft for review before moving on.
+- 2026-11-28: Each part gets a 360p draft for review before moving on.
+- 2026-11-29: **One part per chunk the user gives** (user correction: "I didn't ask you to make two parts of this one"). The old about-4-minute rule split the user's pasted chunk into part2 + part3, and had already pushed the end of the first chunk into part2. Now a line `# Part N` in script.md starts each chunk and parts.py cuts only there. Never split a chunk the user gave.
+- 2026-11-29: When the user then sent the whole script (about 20 min) and was asked how to split it, the answer was "make the full": one single part for the whole video. parts.py now makes one part when there are no `# Part` markers.
 - 2026-11-28: Reference style is `references/`:
   - flat outlined toon characters with expressive drawn faces (^^ eyes, sweat drops, blush, half-lidded eyes)
   - realistic detailed sets
@@ -24,7 +26,9 @@ Format: `- YYYY-MM-DD: what happened → what to do instead (where it's handled)
 - 2026-11-28: The first apartment renders were called "lifeless". The fix was realistic textured sets (Poly Haven), AgX + bloom + haze + vignette, and depth of field. Flat sets with emission materials look dead.
 - 2026-11-28: Hair matters most: solid locks, no upward antenna tufts. Jace's first quiff was called "weird"; the fix was downward and sideways locks with buried roots.
 - 2026-11-28: The user wants live per-frame percentage progress plus a command to watch it (`watch -n 2 cat …/renders/progress.txt`).
+- 2026-11-29: The user pasted the next stretch of the story to append. Kept it word for word except two continuity edits (the apartment has one bedroom and no stairs): "comes downstairs" → "walks out of the bedroom", and the vent is "between her room and the couch you now sleep on". Tell the user about any such edit.
 
+## Machine / tools (M3, 8 GB)
 ## Machine / tools (now Windows 11, RTX 3050 Laptop 4 GB, Blender 5.3; earlier M3 Mac)
 - 2026-11-29: First Colab run was on a CPU-only runtime: nvidia-smi empty, Blender fell back to llvmpipe (163 s for a 320x180 test). colab_setup.py now stops at step 1 when there is no GPU.
 - 2026-11-29: The gradio share link failed on Colab ("login to server failed: session shutdown") → launch like working Colab notebooks do: in the notebook kernel (`%run Finn/colab.py`) with `share=True, debug=True, ssr_mode=False` (Gradio 5 SSR starts an extra Node server). The share server still refused ("session shutdown"), and the Colab proxy link opens a blank page (browser security) → colab.py falls back to a Cloudflare quick tunnel (cloudflared, no account) and prints the trycloudflare.com link. The GPU render test is removed (first EEVEE render on the T4 took 120 s, mostly shader compilation); step 1 still stops on no GPU.
@@ -83,8 +87,26 @@ Format: `- YYYY-MM-DD: what happened → what to do instead (where it's handled)
 - 2026-11-28: Lying in bed is `rx=-90` with `rz=0`, so the head points to +Y (the headboard). With `rz=180` the character was off the bed.
 - 2026-11-28: Characters standing on a counter or bench was wrong → a sit pose is needed (still missing). For now, avoid seat-height markers for standing characters.
 - 2026-11-28: Lip-sync at 12 mouth poses per second with constant interpolation looks hand-drawn, like the reference.
+- 2026-11-29: New shot features: item `path` [[t, [x,y,z]], ...] + `spin` [deg/s] + `rot` (thrown pillow, dropped keys); character `wear` (head accessories on the head bone; `{'prop':..., 'off': t}` slides them down to the neck); walk entries take a 4th element `{'run': True}`; keys take `rx` (lie down / get up / fall onto the couch) and `ease` (frames of blend); `rot_keys` [[t, obj, deg]] animates a set object (front door opening). EXPR `cool` (smirk + sparkle) and `pout`.
+- 2026-11-29: Two characters lying on top of each other can't be framed from the side (sprite faces turn edge-on). Use POV shots: camera at one face looking at the other, with only that character in the shot.
+- 2026-11-29: Appending script text keeps earlier parts' timing exactly (voice.py caches by text/voice/model/settings, not context), and parts.py re-cuts only the new tail.
 
 ## Library building
 - 2026-11-28: Poly Haven model packs can contain several variants side by side (bananas, plants, tea_set, trash cans) → `ph(..., pick='name')` or scale; check `preview_sheet.jpg`.
 - 2026-11-28: Some Poly Haven textures carry their own colour (waffle cotton came out yellow, velvet red) → use `plain_mat` for specific fabric colours.
 - 2026-11-28: The industrial pendant lamp model is 1.36 m tall including the cord → scale 0.6 and hang it from about H − 0.82.
+- 2026-11-29: `./build.sh <new character>` failed with "Cannot open file … for writing": save() didn't create `characters/<name>/` → fixed: finish.py now makes the folder.
+- 2026-11-29: Background extras are copies of an existing character script with a new palette + hair parameters (student_kai from leo.py, student_max from jace.py, student_mia from mom.py). A new female character must be added to `FEMALE` in lib/finish.py and the `_fem` list in shot.py (lash eyes).
+- 2026-11-29: Sketchbook drawings: render the moment as a still with shot.py (scratch project), then pencil-filter it with PIL (grayscale colour-dodge + edges, paper tint) into `assets/sketches/<name>.png`; `sketch_page()` shows it as an emissive image on the page.
+- 2026-11-29: In a set script, don't name a variable `PH`: assetkit uses `PH` for the Poly Haven folder (a party-room height named PH broke every `ph()` call after it).
+- 2026-11-29: Two characters facing each other: always compute `rz` with `face(a, b)`; hand-written ±90 got the dance couple facing away from each other.
+- 2026-11-29: **Never use Fish Audio**: all TTS is ElevenLabs (user). Fish voices were removed from cast.json and the old Fish clips moved to `archive/crush_roommate_old_fish_audio/`.
+- 2026-11-29: The user asked to cut ~7 min from a 21.8-min script: cut whole sentences / lines / scenes only (kept wording untouched, so clips and word cut points survive); 21.8 → 14.8 min.
+- 2026-11-29: voice.py's cache was keyed by line NUMBER (`NNN_spk`), so after cutting lines most narration clips were bought again → it now reuses any cached clip with the same key (text + voice + model + settings) wherever it is.
+- 2026-11-29: After a script cut, `retime_shots.py` re-times shots by text-matching lines (a line with a sentence removed inside a quote is paired by similarity) and deletes the shots of cut lines; check long speeches afterwards (two merged into one long shot before the similarity pairing existed).
+- 2026-11-29: The user picked the lead voices: Finn `BisSY1UaEgMipJLxtUuX`, Rosie `CUvmi6RSy4BQr6vnMyEw` (ElevenLabs). Changing a voice keeps line numbers, so just re-run voice.py then shots.py.
+- 2026-11-29: "BEEP. BEEP. BEEP." was read by the narrator; the user wants real sound effects → `[SFX: alarm_beep]` lines (scriptparse speaker `SFX`, voice.py stitches assets/sfx/<name>.wav, edit.py skips their subtitles, retime_shots pairs them with the old spoken lines by position).
+- 2026-11-29: **Cache bug (fixed):** the first content-reuse version copied a clip over the NNN_ file of another line, and that file was then reused for a third line → after inserting a scene, some lines in vo.wav played the wrong audio ("But for you…" played "she says,"). Now every clip lives once in audio/tts/by_key/<sha1>.wav and voice.py stops if a clip's text doesn't match its line. After any voice rebuild, spot-check: words per second per line between ~1.2 and ~5.5.
+- 2026-11-29: User: "make it more spicy" = the Mr. Flashlight bed scene back, with Rosie knowingly teasing him (playful innuendo, nothing explicit). "The first part is already done": don't change the part-1 lines (0–113 of the original script) any more.
+- 2026-11-29: **Colab render pack.** The user renders on Colab from the GitHub repo `qubydev/Finn` (Gradio app: `%run Finn/colab.py`, upload `render_pack.zip`). Took only `make_render_pack.py` + `sysutil.py` from the repo (the user: don't pull the repo's other changes into this workspace). The pack holds just the shots + audio; Colab uses the repo's library, so this workspace's library changes must be pushed (update bundle, docs/render_pack.md). The repo's tools differ (UTF-8 opens, --res, sysutil): merge 3-way, never overwrite.
+

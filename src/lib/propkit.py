@@ -178,6 +178,130 @@ def pillow(loc=(0, 0, 0), rz=0, parent=None, name='Pillow'):
     box(name + '_body', (0.58, 0.36, 0.14), (0, 0, 0.07), 'white', parent=g, bevel=0.06, ol=0.004)
     return g
 
+
+def keys(loc=(0, 0, 0), rz=0, parent=None, name='Keys'):
+    """Rosie's key ring lying flat: ring, two keys, a little strawberry charm"""
+    g = group(name, loc, rz, parent)
+    ring = [(0.018 * math.cos(2 * math.pi * k / 24), 0.018 * math.sin(2 * math.pi * k / 24), 0.004) for k in range(25)]
+    tube(name + '_ring', ring, 0.0022, 'metal', parent=g, ol=0.0008, nu=8)
+    for k, (ang, mat) in enumerate(((-25, 'gold'), (20, 'metal'))):
+        kg = group('%s_key%d' % (name, k), (0, 0, 0), ang, g)
+        cyl('%s_key%d_head' % (name, k), 0.013, 0.004, (0.0, -0.030, 0.004), mat, parent=kg, ol=0.0008)
+        box('%s_key%d_blade' % (name, k), (0.009, 0.040, 0.003), (0.0, -0.062, 0.004), mat, parent=kg, bevel=0.001, ol=0.0008)
+        for j in range(3):
+            box('%s_key%d_tooth%d' % (name, k, j), (0.004, 0.005, 0.003), (0.006, -0.052 - 0.010 * j, 0.004), mat, parent=kg,
+                bevel=0, ol=0)
+    ball(name + '_charm', (0.011, 0.011, 0.013), (0.016, 0.026, 0.009), 'red', rot=(90, 0, 0), parent=g, ol=0.0008)
+    for j in range(3):
+        a = math.radians(-30 + 30 * j)
+        ball('%s_leaf%d' % (name, j), (0.005, 0.003, 0.002), (0.016 + 0.006 * math.sin(a), 0.037 + 0.002 * math.cos(a), 0.010),
+             'green', parent=g, ol=0)
+    return g
+
+
+def frying_pan(loc=(0, 0, 0), rz=0, parent=None, name='FryingPan'):
+    """black pan with two fried eggs, handle toward +X"""
+    g = group(name, loc, rz, parent)
+    cyl(name + '_body', 0.14, 0.045, (0, 0, 0.0225), 'black', r2=0.12, parent=g, ol=0.003)
+    cyl(name + '_in', 0.125, 0.004, (0, 0, 0.044), 'dgrey', parent=g, ol=0)
+    for k, (dx, dy) in enumerate(((-0.04, 0.02), (0.05, -0.03))):
+        ball('%s_white%d' % (name, k), (0.055, 0.05, 0.008), (dx, dy, 0.048), 'white', parent=g, ol=0.0015)
+        ball('%s_yolk%d' % (name, k), (0.02, 0.02, 0.012), (dx, dy, 0.056), 'yellow', parent=g, ol=0.001)
+    tube(name + '_handle', [(0.13, 0, 0.035), (0.33, 0, 0.06)], 0.014, 'black', parent=g, ol=0.002, nu=10)
+    return g
+
+def fries(loc=(0, 0, 0), rz=0, parent=None, name='Fries'):
+    """red fries carton"""
+    g = group(name, loc, rz, parent)
+    cyl(name + '_box', 0.05, 0.11, (0, 0, 0.055), 'red', r2=0.065, n=4, rot=(0, 0, 45), parent=g, ol=0.002)
+    for k in range(11):
+        a = 2.4 * k
+        box('%s_fry%d' % (name, k), (0.011, 0.011, 0.11), (0.028 * math.cos(a) * (k % 3) / 2, 0.022 * math.sin(a) * (k % 3) / 2, 0.12),
+            'yellow', rot=(8 * math.sin(a * 3), 8 * math.cos(a * 2), 0), parent=g, bevel=0.002, ol=0.001)
+    return g
+
+def phone_emoji(loc=(0, 0, 0), rz=0, parent=None, name='Phone_Emoji', sender='Rosie'):
+    """phone lying flat, screen up: one message from Rosie that is just a flashlight emoji"""
+    g = phone(loc, rz, parent, name)
+    z = 0.0098
+    cyl(name + '_avatar', 0.009, 0.0006, (-0.018, 0.052, z), 'pink', parent=g, ol=0, bevel=0)
+    text(name + '_from', sender, (0.006, 0.052, z), 0.013, mat='ink', rot=(0, 0, 0), parent=g)
+    box(name + '_bubble', (0.040, 0.040, 0.0006), (0.0, 0.014, z), 'white', parent=g, bevel=0.008, ol=0)
+    fg = group(name + '_icon', (0.0, 0.014, z + 0.001), 35, g)
+    box(name + '_ib', (0.020, 0.007, 0.002), (-0.003, 0, 0.001), 'red', parent=fg, bevel=0.001, ol=0)
+    box(name + '_ih', (0.007, 0.011, 0.002), (0.010, 0, 0.001), 'black', parent=fg, bevel=0.001, ol=0)
+    box(name + '_ibeam', (0.010, 0.016, 0.0015), (0.019, 0, 0.0008), 'yellow', parent=fg, bevel=0.001, ol=0)
+    return g
+
+def phone_blocked(loc=(0, 0, 0), rz=0, parent=None, name='Phone_Blocked', who='Rosie'):
+    """phone lying flat, screen up: contact page with a red BLOCKED label"""
+    g = phone(loc, rz, parent, name)
+    z = 0.0098
+    cyl(name + '_avatar', 0.016, 0.0006, (0, 0.034, z), 'pink', parent=g, ol=0, bevel=0)
+    text(name + '_initial', who[0], (0, 0.034, z + 0.0006), 0.018, mat='white', rot=(0, 0, 0), parent=g)
+    text(name + '_name', who, (0, 0.004, z), 0.013, mat='ink', rot=(0, 0, 0), parent=g)
+    box(name + '_btn', (0.050, 0.016, 0.0006), (0, -0.028, z), 'red', parent=g, bevel=0.004, ol=0)
+    text(name + '_blk', 'BLOCKED', (0, -0.028, z + 0.0006), 0.008, mat='white', rot=(0, 0, 0), parent=g)
+    return g
+
+def deco_pillows(loc=(0, 0, 0), rz=0, parent=None, name='DecoPillows'):
+    """six small decorative cushions in a row (lean them against a headboard)"""
+    g = group(name, loc, rz, parent)
+    cols = ['pink', 'yellow', 'purple', 'teal', 'orange', 'pink']
+    for k in range(6):
+        x = -0.75 + 0.3 * k
+        box('%s_%d' % (name, k), (0.30, 0.10, 0.30), (x, 0.03 * (k % 2), 0.15), cols[k], rot=(-12, 0, (k - 2.5) * 5), parent=g, bevel=0.05, ol=0.003)
+        ball('%s_btn%d' % (name, k), (0.02, 0.01, 0.02), (x, -0.05 + 0.03 * (k % 2), 0.16), 'white', parent=g, ol=0)
+    return g
+
+def hot_sauce(loc=(0, 0, 0), rz=0, parent=None, name='HotSauce'):
+    g = group(name, loc, rz, parent)
+    cyl(name + '_body', 0.025, 0.12, (0, 0, 0.06), 'red', parent=g, ol=0.002)
+    cyl(name + '_neck', 0.011, 0.05, (0, 0, 0.145), 'red', parent=g, ol=0.0015)
+    cyl(name + '_cap', 0.013, 0.025, (0, 0, 0.18), 'green', parent=g, ol=0.0015)
+    box(name + '_label', (0.04, 0.003, 0.05), (0, -0.025, 0.06), 'white', parent=g, bevel=0, ol=0)
+    text(name + '_t', 'XXX', (0, -0.027, 0.06), 0.016, mat='red', parent=g)
+    return g
+
+def red_cup(loc=(0, 0, 0), rz=0, parent=None, name='RedCup'):
+    g = group(name, loc, rz, parent)
+    cyl(name + '_cup', 0.045, 0.12, (0, 0, 0.06), 'red', r2=0.033, parent=g, ol=0.002)
+    cyl(name + '_rim', 0.046, 0.008, (0, 0, 0.118), 'white', parent=g, ol=0)
+    return g
+
+def _img_mat(key, path):
+    """flat (emissive) image material for drawings / photos on props"""
+    if key in MATS:
+        return MATS[key]
+    m = bpy.data.materials.new('M_' + key); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission')
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(path, check_existing=True)
+    em.inputs['Strength'].default_value = 0.92
+    nt.links.new(tx.outputs['Color'], em.inputs['Color']); nt.links.new(em.outputs[0], out.inputs[0])
+    MATS[key] = m
+    return m
+
+def sketch_page(loc=(0, 0, 0), rz=0, parent=None, name='SketchPage', img='window', caption=None):
+    """Finn's sketchbook lying open: left page with faint lines, right page = a pencil drawing (assets/sketches/<img>.png)"""
+    g = group(name, loc, rz, parent)
+    box(name + '_cover', (0.62, 0.42, 0.012), (0, 0, 0.006), 'navy', parent=g, bevel=0.004, ol=0.002)
+    box(name + '_left', (0.29, 0.40, 0.008), (-0.152, 0, 0.016), 'paper', rot=(0, 2, 0), parent=g, bevel=0.002, ol=0.001)
+    box(name + '_right', (0.29, 0.40, 0.008), (0.152, 0, 0.016), 'paper', rot=(0, -2, 0), parent=g, bevel=0.002, ol=0.001)
+    for k in range(6):
+        box('%s_line%d' % (name, k), (0.2, 0.002, 0.0005), (-0.152, 0.12 - 0.05 * k, 0.0205), 'grey', parent=g, bevel=0, ol=0)
+    im = _img_mat('sketch_' + img, os.path.join(ROOT, 'assets', 'sketches', img + '.png'))
+    bpy.ops.mesh.primitive_plane_add(size=1.0)
+    pl = bpy.context.active_object; pl.name = name + '_drawing'
+    pl.scale = (0.26, 0.195, 1); pl.location = (0.152, 0.03 if caption else 0.0, 0.0215)
+    pl.data.materials.append(im); pl.parent = g
+    for c in list(pl.users_collection):
+        c.objects.unlink(pl)
+    COL.objects.link(pl)
+    if caption:
+        text(name + '_caption', caption, (0.152, -0.135, 0.0212), 0.022, mat='ink', rot=(0, 0, 0), parent=g)
+    return g
+
 # ---- kitchen / food ---------------------------------------------------------------------------
 def cereal_bowl(loc=(0, 0, 0), rz=0, parent=None, name='CerealBowl', with_spoon=True):
     g = group(name, loc, rz, parent)
@@ -463,4 +587,21 @@ def towel_turban(name='Acc_TowelTurban', parent=None):
     tube(name + '_twist', [c + Vector((-0.20, -0.08, 0.06)), c + Vector((0, -0.21, 0.10)), c + Vector((0.20, -0.08, 0.07))],
          0.05, 'pink', parent=g, ol=0.005, nu=16)
     ball(name + '_top', (0.12, 0.10, 0.08), c + Vector((0.02, 0.02, 0.15)), 'pink', parent=g, ol=0.005)
+    return g
+
+def headphones(name='Acc_Headphones', parent=None, r=0.238):
+    """over-ear headphones in character space (head centre 0,0,1.335). shot.py "wear" parents them to the head bone"""
+    g = group(name, (0, 0, 0), 0, parent)
+    c = Vector((0, 0.01, 1.335))
+    band = [c + Vector((r * math.cos(math.radians(a)), 0, r * 1.02 * math.sin(math.radians(a)))) for a in range(-8, 189, 6)]
+    tube(name + '_band', band, 0.013, 'black', parent=g, ol=0.003, nu=12)
+    pad = [c + Vector(((r - 0.012) * math.cos(math.radians(a)), 0, (r - 0.012) * math.sin(math.radians(a)))) for a in range(40, 141, 6)]
+    tube(name + '_pad', pad, 0.012, 'dgrey', parent=g, ol=0.002, nu=12)
+    for sx in (-1, 1):
+        cyl('%s_cup%d' % (name, sx), 0.062, 0.050, c + Vector((sx * (r - 0.010), 0, -0.035)), 'black', rot=(0, 90, 0), parent=g,
+            ol=0.003)
+        cyl('%s_cushion%d' % (name, sx), 0.054, 0.022, c + Vector((sx * (r - 0.040), 0, -0.035)), 'dgrey', rot=(0, 90, 0),
+            parent=g, ol=0.002)
+        cyl('%s_logo%d' % (name, sx), 0.026, 0.004, c + Vector((sx * (r + 0.016), 0, -0.035)), 'teal', rot=(0, 90, 0), parent=g,
+            ol=0.001)
     return g

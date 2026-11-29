@@ -275,6 +275,103 @@ for k in range(25):
 # =================================================================================================
 # LIGHTS: day (morning sun through the windows + soft room fill) and night (moonlight + lamps)
 # =================================================================================================
+# the little air vent in the bedroom wall, between Rosie's room and the couch Finn sleeps on (part 2)
+air_vent((MW + WALL_T / 2 - WALL_T / 2 - 0.005, 1.95, 0.62), -90, A, name='L_Vent')      # living-room side (faces -X)
+air_vent((BX0 + 0.005, 1.95, 0.62), 90, A, name='B_Vent')                               # bedroom side (faces +X)
+
+# =================================================================================================
+# BUILDING CORRIDOR outside the front door (seen when the front door is open: Leo with the pizzas)
+# =================================================================================================
+tex_mat('ap_corr_wall', 'plastered_wall_02', size=2.5, tint='#E6D9C6')
+plain_mat('ap_corr_door', '#7A4B3A', rough=0.45)
+CR = group('Corridor', (0, 0, 0), 0, A)
+CY0, CY1 = -1.9, -WALL_T
+box('Corr_Floor', (6.0, CY1 - CY0, 0.06), (1.0, (CY0 + CY1) / 2, -0.03), 'ap_concrete', parent=CR, bevel=0, ol=0)
+box('Corr_Ceiling', (6.0, CY1 - CY0, 0.08), (1.0, (CY0 + CY1) / 2, H + 0.04), 'ap_ceil', parent=CR, bevel=0, ol=0)
+wall('Corr_WBack', -2.0, 4.0, CY0 - WALL_T / 2, CY0 - WALL_T / 2, H, 'ap_corr_wall', CR)
+wall('Corr_WL', -2.0, -2.0, CY0, CY1, H, 'ap_corr_wall', CR)
+wall('Corr_WR', 4.0, 4.0, CY0, CY1, H, 'ap_corr_wall', CR)
+for nm_, x0_, x1_ in (('Corr_FrontFaceL', -2.0, 0.49), ('Corr_FrontFaceR', 1.51, 4.0)):      # corridor face of the front wall (doorway left open)
+    box(nm_, (x1_ - x0_, 0.01, H), ((x0_ + x1_) / 2, CY1 - 0.005, H / 2), 'ap_corr_wall', parent=CR, bevel=0, ol=0)
+box('Corr_FrontFaceTop', (1.02, 0.01, H - 2.18), (1.0, CY1 - 0.005, (H + 2.18) / 2), 'ap_corr_wall', parent=CR, bevel=0, ol=0)
+box('Corr_Runner', (5.6, 0.8, 0.01), (1.0, (CY0 + CY1) / 2, 0.005), 'ap_rug_bed', parent=CR, bevel=0.003, ol=0)
+nd_ = group('Corr_NeighbourDoor', (2.6, CY0 + 0.01, 0), 0, CR)
+box('Corr_ND_slab', (0.92, 0.05, 2.08), (0, 0.03, 1.04), 'ap_corr_door', parent=nd_, bevel=0.008, ol=0)
+box('Corr_ND_num', (0.12, 0.01, 0.08), (0, 0.06, 1.65), 'ap_brass', parent=nd_, bevel=0.002, ol=0)
+ball('Corr_ND_knob', (0.03, 0.03, 0.03), (0.36, 0.07, 1.0), 'ap_brass', parent=nd_, ol=0)
+box('Corr_Num4B', (0.14, 0.01, 0.09), (1.75, CY1 - 0.012, 1.85), 'ap_brass', parent=CR, bevel=0.002, ol=0)
+text('Corr_Num4B_t', '4B', (1.75, CY1 - 0.02, 1.85), 0.06, mat='ap_black', rot=(90, 0, 180), parent=CR)
+ph('potted_plant_02', (-1.5, CY0 + 0.4, 0), 0, scale=0.9, parent=CR, name='Corr_Plant')
+ph('modern_ceiling_lamp_01', (1.0, (CY0 + CY1) / 2, H - 0.95), 0, scale=0.8, parent=CR, name='Corr_Lamp')
+
+# =================================================================================================
+# BATHROOM corner (insert shots only): x 14..16.6, y 0..2.2  - "products you can't pronounce"
+# =================================================================================================
+BT = group('Bathroom', (0, 0, 0), 0, A)
+box('Bath_Floor', (2.6, 2.2, 0.06), (15.3, 1.1, -0.03), 'ap_tiles', parent=BT, bevel=0, ol=0)
+box('Bath_Ceiling', (2.9, 2.5, 0.08), (15.3, 1.1, 2.54), 'ap_ceil', parent=BT, bevel=0, ol=0)
+wall('Bath_WBack', 13.94, 16.66, 2.26, 2.26, 2.5, 'ap_tiles', BT)
+wall('Bath_WL', 13.94, 13.94, 0, 2.2, 2.5, 'ap_tiles', BT)
+wall('Bath_WR', 16.66, 16.66, 0, 2.2, 2.5, 'ap_tiles', BT)
+wall('Bath_WFront', 13.94, 16.66, -0.06, -0.06, 2.5, 'ap_wall', BT)
+box('Bath_Vanity', (1.2, 0.5, 0.82), (15.3, 1.95, 0.41), 'ap_cab', parent=BT, bevel=0.01, ol=0)
+box('Bath_Top', (1.26, 0.54, 0.04), (15.3, 1.95, 0.84), 'ap_counter', parent=BT, bevel=0.004, ol=0)
+cyl('Bath_Sink', 0.2, 0.02, (15.3, 1.93, 0.86), 'white', parent=BT, ol=0)
+tube('Bath_Tap', [(15.3, 2.15, 0.86), (15.3, 2.15, 1.05), (15.3, 2.02, 1.05)], 0.012, 'ap_steel', parent=BT, ol=0, nu=10)
+box('Bath_Mirror', (0.9, 0.02, 0.8), (15.3, 2.19, 1.55), 'glass', parent=BT, bevel=0.01, ol=0.002)
+box('Bath_MirrorFrame', (0.96, 0.015, 0.86), (15.3, 2.2, 1.55), 'ap_wood', parent=BT, bevel=0.01, ol=0)
+for sh, z in enumerate((1.05, 2.05)):
+    box('Bath_Shelf%d' % sh, (1.1, 0.18, 0.025), (15.3, 2.13, z), 'ap_wood', parent=BT, bevel=0.004, ol=0)
+cols = ['pink', 'purple', 'teal', 'yellow', 'mug_g', 'orange', 'white', 'pink', 'blue', 'mug_r']
+k = 0
+for sh, z in enumerate((0.86, 2.065)):
+    for i in range(10 if sh == 0 else 9):
+        x = 14.82 + 0.1 * i + (0.05 if sh else 0)
+        if sh == 0 and 15.1 < x < 15.5:
+            continue
+        hgt = 0.09 + 0.07 * ((i * 7 + sh) % 4) / 3
+        cyl('Bath_Bottle%d' % k, 0.028 + 0.008 * (i % 2), hgt, (x, 2.1 - 0.04 * (i % 2), z + hgt / 2), cols[(i + sh * 3) % 10], parent=BT, ol=0.0015)
+        cyl('Bath_Cap%d' % k, 0.014, 0.03, (x, 2.1 - 0.04 * (i % 2), z + hgt + 0.015), ['white', 'gold', 'black'][i % 3], parent=BT, ol=0.001)
+        k += 1
+ph('potted_plant_04', (14.3, 2.05, 0.86), 0, scale=0.8, parent=BT, name='Bath_Plant')
+
+# =================================================================================================
+# PARKING LOT + building entrance + outside stairs (the ending): x 20..38, y 0..16, building face at y 15
+# =================================================================================================
+plain_mat('ap_asphalt', '#45474F', rough=0.9)
+plain_mat('ap_brickwall', '#9A5544', rough=0.85)
+plain_mat('ap_pave', '#A8A39C', rough=0.9)
+PK = group('ParkingLot', (0, 0, 0), 0, A)
+box('PK_Asphalt', (18.0, 12.0, 0.05), (29.0, 6.0, -0.025), 'ap_asphalt', parent=PK, bevel=0, ol=0)
+for k in range(8):
+    box('PK_Line%d' % k, (0.1, 4.8, 0.004), (21.5 + 2.6 * k, 3.4, 0.002), 'white', parent=PK, bevel=0, ol=0, shadow=False)
+box('PK_Walk', (18.0, 3.0, 0.15), (29.0, 13.5, 0.075), 'ap_pave', parent=PK, bevel=0, ol=0)
+box('PK_Facade', (18.0, 0.4, 9.0), (29.0, 15.2, 4.5), 'ap_brickwall', parent=PK, bevel=0, ol=0)
+for fl in range(3):
+    for c in range(7):
+        if fl == 0 and c == 3:
+            continue
+        x = 21.0 + 2.6 * c
+        box('PK_Win%d_%d' % (fl, c), (1.3, 0.06, 1.3), (x, 14.98, 1.6 + 2.8 * fl), 'sky_win', parent=PK, bevel=0.01, ol=0.003)
+        box('PK_WinSill%d_%d' % (fl, c), (1.45, 0.14, 0.06), (x, 14.95, 0.92 + 2.8 * fl), 'ap_trim', parent=PK, bevel=0.005, ol=0.002)
+box('PK_Entrance', (1.6, 0.08, 2.5), (28.8, 14.98, 1.4), 'ap_frontdoor', parent=PK, bevel=0.01, ol=0.003)
+box('PK_Canopy', (2.4, 1.0, 0.1), (28.8, 14.5, 2.85), 'ap_black', parent=PK, bevel=0.01, ol=0.003)
+text('PK_Sign', 'MAPLE COURT', (28.8, 14.94, 3.1), 0.22, mat='ap_trim', parent=PK)
+# outside stairs coming down along the facade (right of the entrance)
+for k in range(12):
+    box('PK_Step%d' % k, (1.2, 0.3, 0.18), (31.2 + 0.3 * k, 14.4, 2.16 - 0.18 * k), 'ap_concrete', parent=PK, bevel=0.005, ol=0.002)
+box('PK_Landing', (1.4, 1.2, 0.18), (30.4, 14.4, 2.16), 'ap_concrete', parent=PK, bevel=0.005, ol=0.002)
+tube('PK_Rail', [(30.2, 13.8, 3.2), (31.1, 13.8, 3.2), (34.6, 13.8, 0.9 + 0.12)], 0.025, 'ap_black', parent=PK, ol=0.002, nu=8)
+for k, (x, c) in enumerate(((22.8, 'teal'), (25.4, 'yellow'), (33.2, 'red'))):
+    car((x, 3.4, 0), 90, PK, name='PK_Car%d' % k, color=c, packed=False)
+car((28.0, 3.4, 0), 90, PK, name='PK_RosieCar', color='purple', packed=False)
+suitcase((29.1, 6.0, 0), 20, PK, name='PK_Suitcase', color='purple')
+for k, x in enumerate((21.0, 36.5)):
+    tree((x, 13.3, 0.15), 40 * k, PK, name='PK_Tree%d' % k, h=4.2)
+for k, x in enumerate((24.0, 34.0)):
+    cyl('PK_LampPole%d' % k, 0.06, 4.5, (x, 12.0, 2.25), 'ap_black', parent=PK, ol=0.003)
+    ball('PK_LampHead%d' % k, (0.25, 0.25, 0.1), (x, 12.0, 4.5), 'ap_shade', parent=PK, ol=0.003)
+
 room('Light_Day')
 day = sun(5.5, rot=(-62, 0, -20), color='#FFD2A0', name='Key')
 for nm, loc, sz, e in (('Fill_Kitchen', (1.8, 2.6, H - 0.05), (2.6, 2.0), 260), ('Fill_Living', (5.3, 2.5, H - 0.05), (2.6, 2.4), 220),
@@ -284,6 +381,8 @@ for nm, loc, sz, e in (('Fill_Kitchen', (1.8, 2.6, H - 0.05), (2.6, 2.0), 260), 
     o = bpy.data.objects.new(nm, d); COL.objects.link(o); o.location = loc
 for k, x in enumerate((IX - 0.5, IX + 0.5)):
     point('Pendant%d' % k, (x, IY, H - 1.45), energy=25, color='#FFD9A8', radius=0.06)
+point('CorrLight', (1.0, -1.0, H - 0.35), energy=90, color='#FFE2B8', radius=0.3)
+point('BathLight', (15.3, 1.1, 2.3), energy=60, color='#FFF2DE', radius=0.3)
 room('Light_Night')
 moon = sun(0.9, rot=(-60, 0, -30), color='#9DB2FF', name='Moon')
 for k, x in enumerate((BCX - 1.15, BCX + 1.15)):
@@ -292,6 +391,8 @@ point('NightFairy', (BCX, MD - 0.25, 2.2), energy=60, color='#FFC98A', radius=0.
 for nm, loc in (('NightFillBed', (BCX, 2.5, H - 0.05)), ('NightFillMain', (3.5, 2.5, H - 0.05))):
     d = bpy.data.lights.new(nm, 'AREA'); d.size = 2.5; d.energy = 45; d.color = srgb('#8FA2E8')[:3]
     o = bpy.data.objects.new(nm, d); COL.objects.link(o); o.location = loc
+point('CorrLightN', (1.0, -1.0, H - 0.35), energy=90, color='#FFE2B8', radius=0.3)
+point('BathLightN', (15.3, 1.1, 2.3), energy=60, color='#FFF2DE', radius=0.3)
 point('NightTV', (5.3, MD - 0.8, 1.0), energy=30, color='#8FB8FF', radius=0.4)
 bpy.data.collections['Light_Night'].hide_render = True
 bpy.data.collections['Light_Night'].hide_viewport = True
@@ -316,6 +417,8 @@ mark('Bed_SitEdge', (BCX, MD - 2.15, 0.5), 0)
 mark('Bed_LieLeft', (BCX - 0.45, MD - 1.0, 0.55), 0)
 mark('Bed_LieRight', (BCX + 0.45, MD - 1.0, 0.55), 0)
 mark('Bed_Foot', (BCX, MD - 2.6, 0), 0)
+mark('PK_RosieCar', (29.4, 5.6, 0), 0)
+mark('PK_StairsBottom', (34.8, 13.4, 0.15), 0)
 room('Cameras')
 cam('CAM_Kitchen_Wide', (4.6, 0.6, 1.55), (1.6, 3.6, 1.0), 24)
 cam('CAM_Kitchen_Island', (IX - 0.1, IY - 2.2, 1.35), (IX - 0.25, IY - 0.6, 1.2), 35)

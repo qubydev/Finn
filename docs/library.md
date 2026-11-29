@@ -13,6 +13,9 @@ All characters share one rig type (Rigify) with the same face sliders. Details a
 | Jace | `characters/jace/jace.blend` | `Jace_Rig` | 1.12 | tallest |
 | Mom | `characters/mom/mom.blend` | `Mom_Rig` | 1.08 | |
 | Mrs. Hart | `characters/mrs_hart/mrs_hart.blend` | `MrsHart_Rig` | 1.08 | glasses, pencil in bun |
+| Kai (extra) | `characters/student_kai/student_kai.blend` | `StudentKai_Rig` | 1.03 | sage hoodie, tight black curls; usually `wear` `PROP_Acc_Headphones` |
+| Max (extra) | `characters/student_max/student_max.blend` | `StudentMax_Rig` | 0.99 | olive bomber, ginger hair |
+| Mia (extra) | `characters/student_mia/student_mia.blend` | `StudentMia_Rig` | 0.97 | lilac sweater, black bob |
 
 Things to know about the rigs:
 - **Face sliders:** select the rig, then Object Properties > Custom Properties.
@@ -22,7 +25,7 @@ Things to know about the rigs:
   - extras: `sweat`, `blush`
 - **Outfit sliders:**
   - Finn: `outfit` (0 hoodie / 1 sleep tee), `duck_print`, `pajamas`, `hood_up`
-  - Rosie: `outfit` (0 jacket + skirt / 1 Finn's hoodie), `barefoot`
+  - Rosie: `outfit` (0 jacket + skirt / 1 Finn's hoodie), `barefoot`, `dress` (1 = the green dress: emerald bodice, sash, knee-length skirt, bare arms, necklace; wins over `outfit`)
 - **Arms:** FK arms are `upper_arm_fk.L/R`, `forearm_fk.L/R` and `hand_fk.L/R`. Set `IK_FK` = 1 on `upper_arm_parent.L/R` to use them.
 - **Waving:** rotate around Z, as in the `wave` pose in `src/tools/render_previews.py`. Don't rotate the forearm around X; that bends it the wrong way.
 - **Scale:** keep each rig's object scale. It sets the character's height.
@@ -66,6 +69,17 @@ Normally `src/tools/shot.py` does all of this from `shots.py`. These steps are f
 - `B_Sketchbook`, `B_Phone`, `Door_Front_Hinge`, `Door_Bed_Hinge` (open at -75 by default; a shot closes it with `set_rot={'Door_Bed_Hinge': 0}`)
 - Seats for `legs='sit'`: sofa `Liv_Sofa_L/R` (z 0.45), counter `Kit_CounterSit` (z 0.9), bed edge `Bed_SitEdge` (z 0.5–0.53). Lying in bed: `rx=-90`, `rz=0`, feet at y 3.3, z 0.74, x 8.6–9.8 (8.38 = half off the left edge).
 - The open bedroom door leaf fills the area just outside the doorway: stand characters at x ≤ 6.6 or close the door.
+
+- **Air vent** low in the bedroom wall at y 1.95, z 0.62: `L_Vent` (living-room side, next to the couch's right arm) and `B_Vent` (bedroom side). Finn sleeping on the couch: `pos` [4.62, 1.3, 0.62], `rz` -90, `rx` -90 (head by the vent). Top-down cutaway of both rooms: `hide` ['Ceiling', 'L_Fan', 'E_Lamp', 'K_Pendant0', 'K_Pendant1'].
+- **Bathroom corner** x 14–16.6 (insert shots: shelf of bottles). **Parking lot** x 20–38, y 0–16: brick facade with MAPLE COURT entrance at y 15, outside stairs (landing (30.4, 14.4, 2.25) → bottom (34.6, 14.4)), cars incl. `PK_RosieCar` (28, 3.4) + `PK_Suitcase`; marks PK_RosieCar, PK_StairsBottom.
+- **Building corridor** outside the front door (y −1.9…0): neighbour door, "4B" plate, lamp. Open the front door with `set_rot={'Door_Front_Hinge': -80}` or animate it with `rot_keys`.
+
+### `sets/college/college.blend`: Holloway College (reference-quality detail)
+- **Commons / campus café** x 0–12, y 0–8 (H 3.4): food counter + "CAMPUS CAFE" menu on the left wall, doors / notice board / vending machine on the right, three big windows on the back wall. Long tables (2.2 × 0.85, top z 0.765) at rows y 2.7 / 4.85 / 6.9 and columns x 2.4 / 6.0 / 9.6, shell chairs (seat z 0.45) at x ±0.7 / 0 and y ±0.62.
+- **Hallway** x 16–27, y 0–3.6 (H 3.2): classroom doors B204 (x 18.4) / B206 (x 24.4), teal lockers, notice board ("PARTY SAT 9PM"), windows on the front wall.
+- Markers: Caf_FinnSeat (5.3, 3.32, 0.45), Caf_LeoSeat, Caf_BehindSeat (back to back with Finn), Caf_SideSeat, Caf_RosieStop, Caf_AisleL/R, Caf_Door, Hall_ClassDoor, Hall_Finn, Hall_Jace.
+- **Party loft** x 30–42, y 0–9 (night: string lights, GOOD VIBES neon, DJ table, sofas, snack table, balloons; party lights in Light_Night). **Art classroom** B204 x 46–54 (desks + whiteboard; Class_FinnSeat). **Night street** x 58–80 (sidewalk y 2.2–4.8, street lamps, brick buildings, parked car; Street_Walk).
+- Cameras: CAM_Caf_Wide, CAM_Caf_Table, CAM_Caf_Reverse, CAM_Hall_Wide, CAM_Hall_Doors, CAM_Party_Wide, CAM_Class_Wide, CAM_Street_Wide. Named: C_FinnTray, C_LeoTray, C_FinnNotebook.
 
 The legacy sets below (house, school, gym, street) use the older, simpler style.
 
@@ -114,7 +128,7 @@ The steps have a streetlight (the key light), glowing doors, a SPRING DANCE bann
 The street has the Harts' packed blue car (`ST_HartCar`, animate its root empty to drive away), moving boxes, the red front door (the same door as the Entry set), and the neighbour's house with a lawn mower.
 
 ## Props library (`props/props.blend`, collections `PROP_*`)
-- **Motifs:** `HairClip`, `ClipJar_Few` (8 clips), `ClipJar_Full` (43 clips, for the ending), `AirVent`, `Sketchbook_Closed`, `Sketchbook_Open` (Ivy drawing), `Comic_Blank` (page 8 with empty bubbles), `Comic_Answered` (stick figures, heart, "I like you." / "Took you long enough."), `Mug_OkayestArtist`, `Phone`, `Phone_Call` (screen up: "Leo" incoming call), `Phone_Text` (screen up: Leo "You're welcome, bro."), `Gamepad`, `Pillow`.
+- **Motifs:** `HairClip`, `ClipJar_Few` (8 clips), `ClipJar_Full` (43 clips, for the ending), `AirVent`, `Sketchbook_Closed`, `Sketchbook_Open` (Ivy drawing), `Comic_Blank` (page 8 with empty bubbles), `Comic_Answered` (stick figures, heart, "I like you." / "Took you long enough."), `Mug_OkayestArtist`, `Phone`, `Phone_Call` (screen up: "Leo" incoming call), `Phone_Text` (screen up: Leo "You're welcome, bro."), `Gamepad`, `Pillow`, `Keys` (Rosie's key ring with a strawberry charm), `FryingPan` (two eggs), `Fries`, `Phone_Call_Landlord`, `Phone_Emoji` (Rosie: flashlight emoji), `Phone_Blocked`, `DecoPillows` (six cushions), `HotSauce`, `RedCup`, `MovingBox_Rosie`, `Sketch_Window/Laugh/Hoodie/Dance/Sleep` (open sketchbook with a pencil drawing from `assets/sketches/`; Sleep has the caption "I wish she'd stay.").
 - **Kitchen:** `CerealBowl`, `CerealBox`, `Spoon`, `Pancakes`, `Fork`, `FlourBag`, `FlourBag_Spilled`, `MixingBowl`, `Egg`, `PizzaBox`, `Suitcase_Purple`, `Suitcase_Teal`.
 - **School:** `LunchTray`, `PuddingCup`, `Backpack`, `Markers`, `PencilCase`, `Pen`, `PromposalPoster` ("IVY + JACE = DANCE?" with the potato ball), `ChipsBag`, `ChipsBag_Crushed` (after "The chips are dust").
 - **Storm night:** `BoardGame` (dog token, dice, money), `Candle` (gives off light), `Flashlight`, `Blanket`.
@@ -123,4 +137,5 @@ The street has the Harts' packed blue car (`ST_HartCar`, animate its root empty 
   - `Acc_FaceMask` (Ivy's green clay mask)
   - `Acc_TowelTurban` (Ivy, bathroom scene)
   - `Acc_ClayStripe` (green stripe down Finn's nose)
+  - `Acc_Headphones` (over-ear; in shots use `wear` instead of parenting by hand)
 

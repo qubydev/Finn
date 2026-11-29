@@ -11,6 +11,8 @@ Six rigged, toon-shaded Blender characters (Blender 5.3, EEVEE). For the project
 | **Mom** (Finn's mom) | `mom/mom.blend` | Coral cardigan over a cream top, navy trousers, brown bob, 1.08x scale |
 | **Mrs. Hart** (Ivy's mom) | `mrs_hart/mrs_hart.blend` | Navy blazer, grey pencil skirt, glasses, red hair in a bun with a pencil through it, 1.08x scale |
 
+**Background extras** (copies of the scripts above with new palettes / hair): Kai `student_kai` (sage hoodie, black curls), Max `student_max` (olive bomber, ginger), Mia `student_mia` (lilac sweater, black bob; female eyes).
+
 `cast_lineup.jpg` shows everyone side by side. Adults and Jace use the same rig scaled up: the rig object's scale (`CHAR_SCALE` in the character file) sets the height, so keep it when you animate.
 
 Each character folder also holds `turnaround.jpg` and `hair_closeups.jpg`. Finn and Ivy also have `motion_test.mp4`. The girl's folder also has `hair_physics_clip.mp4`, which compares physics off and on.
@@ -30,7 +32,7 @@ Girls (`girl_lead`, `mom`, `mrs_hart`) use `eyes_f` (with lash flicks); the othe
 
 **Outfit sliders:**
 - Finn: `outfit` (0 teal hoodie / 1 short-sleeve t-shirt with bare arms), `duck_print` (white tee with the duck), `pajamas` (grey PJ pants), `hood_up`.
-- Rosie: `outfit` (0 jacket + skirt / 1 Finn's oversized teal hoodie), `barefoot`.
+- Rosie: `outfit` (0 jacket + skirt / 1 Finn's oversized teal hoodie), `barefoot`, `dress` (the green dress; hides the jacket pieces and socks, shows `Dress*` objects).
 
 ## Using the rigs
 - **Body:** a full Rigify rig with IK/FK arms and legs, foot roll, torso/hips/neck/head controls and mitten fingers. The bendy B-bone limbs give the smooth rubber-hose bends.

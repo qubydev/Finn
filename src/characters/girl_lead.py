@@ -45,6 +45,9 @@ PAL = {
     'mouth':  ('#3E0C18', '#3E0C18'),
     'tongue': ('#E0646B', '#C04B55'),
     'brow':   ('#8A5A2E', '#8A5A2E'),
+    'dress':  ('#0E9A6E', '#08684A'),   # the green dress: deeper emerald than the everyday jacket
+    'sash':   ('#075238', '#04382A'),
+    'gold':   ('#F4CE6A', '#C9993A'),
 }
 OUTLINE_COL = '#151A45'
 
@@ -179,6 +182,42 @@ for side in (1, -1):
     add_ellipsoid(b, Vector((x, -0.035, 0.040)), Vector((0.040, 0.085, 0.034)), nu=24, nv=12)
     add_ellipsoid(b, Vector((x, 0.0, 0.075)), Vector((0.034, 0.040, 0.040)), nu=16, nv=10)
 objs['Feet'] = build_obj('Feet', b.v, b.f, ['skin'], b.fm)
+
+# ---- the green dress (rig prop "dress" = 1): fitted bodice with a straight neckline, bare shoulders + arms,
+#      knee-length flared skirt, dark sash, thin gold necklace. Hides the jacket, collar, zipper, pocket, skirt, socks.
+def _lev(z):
+    for i in range(len(T_LEVELS) - 1):
+        z0, a0, d0, y0, n0 = T_LEVELS[i]; z1, a1, d1, y1, n1 = T_LEVELS[i + 1]
+        if z0 <= z <= z1:
+            t = (z - z0) / (z1 - z0)
+            return (a0 + (a1 - a0) * t, d0 + (d1 - d0) * t, y0 + (y1 - y0) * t, n0 + (n1 - n0) * t)
+    return T_LEVELS[-1][1:]
+def _shell(z0, z1, grow, n_rows=14):
+    rows = []
+    for i in range(n_rows):
+        z = z0 + (z1 - z0) * i / (n_rows - 1)
+        a, d, yo, n = _lev(z)
+        rows.append(superellipse_ring(z, a + grow, d + grow, yo, n))
+    return rows
+b = MeshBuf()      # skin over the shoulders / upper chest (covers the jacket torso there)
+b.add_grid(_shell(0.975, 1.100, 0.0035), cap1=Vector((0, 0.01, 1.103)))
+objs['DressChest'] = build_obj('DressChest', b.v, b.f, ['skin'], b.fm)
+b = MeshBuf()      # bodice
+b.add_grid(_shell(0.690, 0.992, 0.0075))
+objs['DressBodice'] = build_obj('DressBodice', b.v, b.f, ['dress'], b.fm)
+b = MeshBuf()      # sash at the waist
+b.add_grid(_shell(0.700, 0.738, 0.0110, 4))
+objs['DressSash'] = build_obj('DressSash', b.v, b.f, ['sash'], b.fm)
+build_skirt('dress', z0=0.712, length=0.300, ax0=0.152, ay0=0.106, flare=(0.095, 0.080), pleats=0, name='DressSkirt')
+b = MeshBuf()      # necklace + tiny pendant
+ring = [Vector((0.064 * math.sin(2 * math.pi * k / 40), 0.010 - 0.060 * math.cos(2 * math.pi * k / 40),
+                1.092 - 0.026 * max(0.0, math.cos(2 * math.pi * k / 40)) ** 2)) for k in range(41)]
+add_tube(b, ring, [0.0022] * len(ring), nu=8, cap0='flat', cap1='flat')
+add_ellipsoid(b, Vector((0, -0.054, 1.058)), Vector((0.008, 0.005, 0.010)), nu=12, nv=8)
+objs['DressNecklace'] = build_obj('DressNecklace', b.v, b.f, ['gold'], b.fm)
+_sl = objs['Sleeves']
+build_sleeves(0.036, 0.006, 0.001, 'skin')          # bare arms (only shown with the dress)
+objs['DressArms'] = objs['Sleeves']; objs['DressArms'].name = 'DressArms'; objs['Sleeves'] = _sl
 
 # Eyelashes: two flicks at the upper-outer corner of each eye
 def lash_geo(side):
@@ -376,16 +415,22 @@ skin(objs['HoodRoll'], C=spine_low[2:] + neck, power=4)
 skin(objs['HoodStrings'], C=spine_low[1:], power=4)
 skin_skirt(objs['HoodHem'])
 skin(objs['Feet'], L=FOOT_L, R=FOOT_R, power=6)
+for nm in ('DressChest', 'DressBodice', 'DressSash', 'DressNecklace'):
+    skin(objs[nm], C=spine_low + neck[:1], power=4)
+skin(objs['DressArms'], L=ARM_L, R=ARM_R, power=5)
+skin_skirt(objs['DressSkirt'])
 
 
 use('lib/finish.py')
 apply_outlines(
     {'Hair_Back': 0.0045, 'Hair_FrontL': 0.0045, 'Hair_FrontR': 0.0045, 'Hair_Top': 0.0042, 'Hair_Base': 0.0050,
      'Hair_Clip': 0.0032, 'Collar': 0.0040, 'ShirtCollar': 0.0028, 'Zipper': 0.0018, 'Socks': 0.0030,
-     'Skirt': 0.0050, 'Hands': 0.0035, 'Pocket': 0.0030, 'Neck': 0.0035, 'Shoes': 0.0040},
-    no_outline={'Eye.L', 'Eye.R', 'Brow.L', 'Brow.R', 'Mouth', 'Lash.L', 'Lash.R', 'Blush'},
-    thickness={'Skirt': (0.007, 1.0), 'HoodHem': (0.007, 1.0), 'Hair_Base': (0.020, -1.0)})
-add_props(dict(FACE_PROPS, hair_physics=1.0, hair_follow_head=0.35, outfit=0, barefoot=0))
+     'Skirt': 0.0050, 'Hands': 0.0035, 'Pocket': 0.0030, 'Neck': 0.0035, 'Shoes': 0.0040,
+     'DressBodice': 0.0040, 'DressSash': 0.0025, 'DressSkirt': 0.0050, 'DressNecklace': 0.0012,
+     'DressArms': 0.0035},
+    no_outline={'DressChest', 'Eye.L', 'Eye.R', 'Brow.L', 'Brow.R', 'Mouth', 'Lash.L', 'Lash.R', 'Blush'},
+    thickness={'Skirt': (0.007, 1.0), 'HoodHem': (0.007, 1.0), 'DressSkirt': (0.007, 1.0), 'Hair_Base': (0.020, -1.0)})
+add_props(dict(FACE_PROPS, hair_physics=1.0, hair_follow_head=0.35, outfit=0, barefoot=0, dress=0))
 face_drivers()
 for sfx in ('L', 'R'):      # lashes close with the blink sliders
     drive(objs['Lash.' + sfx].data.shape_keys.key_blocks['closed'], 'value', 'v', [('v', 'blink_' + sfx)])
@@ -445,11 +490,15 @@ for c2 in FOLLOW_CONS:
 
 # outfit 1 = Finn's teal hoodie (oversized, no skirt); barefoot 1 = no socks / shoes
 drive_mat_colors(MATS['jacket'], '#16C5C3', '#0A949C', 'outfit')
-for nm in ('Collar', 'ShirtCollar', 'Zipper', 'Skirt'):
-    drive_vis(objs[nm], 'o > 0.5', [('o', 'outfit')])
+# dress 1 = the green dress (wins over outfit): hide everything of the jacket outfit, show the dress pieces
+for nm in ('Collar', 'ShirtCollar', 'Zipper', 'Skirt', 'Pocket'):
+    drive_vis(objs[nm], '(o > 0.5) + (d > 0.5) > 0', [('o', 'outfit'), ('d', 'dress')])
+drive_vis(objs['Sleeves'], 'd > 0.5', [('d', 'dress')])
 for nm in ('HoodRoll', 'HoodStrings', 'HoodHem'):
-    drive_vis(objs[nm], 'o < 0.5', [('o', 'outfit')])
-for nm in ('Socks', 'Shoes'):
-    drive_vis(objs[nm], 'b > 0.5', [('b', 'barefoot')])
+    drive_vis(objs[nm], '(o < 0.5) + (d > 0.5) > 0', [('o', 'outfit'), ('d', 'dress')])
+for nm in ('DressChest', 'DressBodice', 'DressSash', 'DressSkirt', 'DressNecklace', 'DressArms'):
+    drive_vis(objs[nm], 'd < 0.5', [('d', 'dress')])
+drive_vis(objs['Socks'], '(b > 0.5) + (d > 0.5) > 0', [('b', 'barefoot'), ('d', 'dress')])
+drive_vis(objs['Shoes'], 'b > 0.5', [('b', 'barefoot')])
 drive_vis(objs['Feet'], 'b < 0.5', [('b', 'barefoot')])
 finalize()

@@ -11,7 +11,11 @@ Shot builder + renderer. One shot = one camera setup between two times of the ep
             "props": {"outfit": 1, ...}, "pose": "idle", "expr": "smile", "look": "cam" | "<char>" | [x,y,z],
             "speaks": "R", "keys": [[t, {"pose":.., "expr":.., "look":.., "rz":.., "props":{..}}], ...],
             "hold": {"R": "mug", "L": "bowl"}, "walk": [[t0, t1, [x,y,z]] ...] }],
- "items": [{"prop": "PROP_Mug_OkayestArtist", "pos": [..], "rz": 0}]    # extra props from props.blend
+ "items": [{"prop": "PROP_Mug_OkayestArtist", "pos": [..], "rz": 0, "scale": 1, "rot": [rx,ry,rz],
+            "path": [[t, [x,y,z]], ...], "spin": [deg/s x,y,z], "buzz": [t0, t1]}],     # extra props from props.blend
+ char extras: "wear": ["PROP_Acc_Headphones" | {"prop": .., "off": t}], "rx": -90 (lying), keys may set "rx" / "ease",
+              walk entries [t0, t1, dest, {"run": true}], "walk_turn": rz after walking
+ "set_rot": {"Door_Bed_Hinge": 0}, "rot_keys": [[t, "Door_Front_Hinge", -80]], "hide": [names], "show_at": [[t, name, bool]]
 }
 Output: projects/<project>/renders/<shot>[_draft]/####.png
 """
@@ -71,6 +75,11 @@ for _on, _deg in spec.get('set_rot', {}).items():      # e.g. close a door: {"Do
     _o = bpy.data.objects.get(_on)
     if _o:
         _o.rotation_euler.z = math.radians(_deg)
+for _t, _on, _deg in spec.get('rot_keys', []):         # animate a set object's Z rotation: [[t, "Door_Front_Hinge", -80], ...]
+    _o = bpy.data.objects.get(_on)
+    if _o:
+        _o.keyframe_insert('rotation_euler', index=2, frame=max(1, 1 + _t * FPS - 8)) if not _o.animation_data else None
+        _o.rotation_euler.z = math.radians(_deg); _o.keyframe_insert('rotation_euler', index=2, frame=1 + _t * FPS)
 
 # ---- characters ---------------------------------------------------------------------------------
 def char_collection(path, model):
@@ -118,6 +127,8 @@ EXPR = {
     'blank':     dict(eye='dot', brow='none', mouth='line', fx=['sweat']),
     'closed':    dict(eye='closed', brow='normal', mouth='small'),
     'cat':       dict(eye='happy', brow='normal', mouth='cat'),
+    'cool':      dict(eye='half', browL='raise', browR='normal', mouth='smirk', fx=['sparkle']),
+    'pout':      dict(eye='half', brow='sad', mouth='w'),
 }
 TALK = {'smile': ['talk1', 'talk2', 'grin'], 'grin': ['talk2', 'talk3', 'grin'], 'bigsmile': ['talk1', 'talk2', 'grin'],
         'cat': ['talk1', 'talk2', 'talk3'], 'tongue': ['talk1', 'talk2', 'talk3'], 'frown': ['sadopen', 'talk1', 'talk2'],
@@ -189,6 +200,18 @@ POSES.update({
     'pat': {'upper_arm_fk.R': (30, 0, 40), 'forearm_fk.R': (35, 0, -10), 'hand_fk.R': (40, 0, 0), 'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0)},
     'hands_back': {'upper_arm_fk.L': (-25, 0, -22), 'forearm_fk.L': (10, 0, 0), 'upper_arm_fk.R': (-25, 0, 22), 'forearm_fk.R': (10, 0, 0)},
 })
+POSES.update({
+    'arms_neck': {'upper_arm_fk.L': (115, 0, 20), 'forearm_fk.L': (35, 0, 45), 'upper_arm_fk.R': (115, 0, -20), 'forearm_fk.R': (35, 0, -45)},
+    'hands_waist': {'upper_arm_fk.L': (55, 0, -5), 'forearm_fk.L': (40, 0, 40), 'upper_arm_fk.R': (55, 0, 5), 'forearm_fk.R': (40, 0, -40)},
+    'dance_a': {'upper_arm_fk.L': (20, 0, 60), 'forearm_fk.L': (0, 0, 70), 'upper_arm_fk.R': (40, 0, -20), 'forearm_fk.R': (80, 0, -20)},
+    'dance_b': {'upper_arm_fk.L': (40, 0, 20), 'forearm_fk.L': (80, 0, 20), 'upper_arm_fk.R': (20, 0, -60), 'forearm_fk.R': (0, 0, -70)},
+    'flail_a': {'upper_arm_fk.L': (150, 0, 30), 'forearm_fk.L': (40, 0, 0), 'upper_arm_fk.R': (-20, 0, 60), 'forearm_fk.R': (60, 0, 0)},
+    'flail_b': {'upper_arm_fk.L': (-20, 0, -60), 'forearm_fk.L': (60, 0, 0), 'upper_arm_fk.R': (150, 0, -30), 'forearm_fk.R': (40, 0, 0)},
+    'hold_hand': {'upper_arm_fk.L': (25, 0, -38), 'forearm_fk.L': (15, 0, 0), 'upper_arm_fk.R': (25, 0, 38), 'forearm_fk.R': (15, 0, 0)},
+    'carry_box': {'upper_arm_fk.L': (45, 0, -8), 'forearm_fk.L': (60, 0, 15), 'upper_arm_fk.R': (45, 0, 8), 'forearm_fk.R': (60, 0, -15)},
+    'pick_up': {'upper_arm_fk.R': (75, 0, 10), 'forearm_fk.R': (5, 0, 0), 'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0)},
+    'hug_self': {'upper_arm_fk.L': (35, 0, -5), 'forearm_fk.L': (120, 0, 55), 'upper_arm_fk.R': (35, 0, 5), 'forearm_fk.R': (120, 0, -55)},
+})
 ARM_BONES = sorted({b for p in POSES.values() for b in p})
 # legs (character key "legs"): stand | sit (seat height = the character's pos z) | sit_swing (legs swing) | walk (set by "walk")
 LEG_X = -1                     # sign (checked: +X swings the thigh backward on this rig) of a forward thigh swing about the bone's X axis
@@ -247,7 +270,7 @@ def load_char(c):
                 b['IK_FK'] = 1.0
     for k, v in c.get('props', {}).items():
         rig[k] = v
-    rig['_fem'] = 1 if c['model'] in ('girl_lead', 'mom', 'mrs_hart') else 0
+    rig['_fem'] = 1 if c['model'] in ('girl_lead', 'mom', 'mrs_hart', 'student_mia') else 0
     return rig
 
 def head_world(rig):
@@ -563,6 +586,16 @@ for it in spec.get('items', []):
                 o.location = base + Vector((0.004 * math.sin(f * 2.7), 0.004 * math.cos(f * 3.1), 0)) * (1 if (f // 4) % 2 == 0 else 0)
                 o.keyframe_insert('location', frame=f)
             o.location = base; o.keyframe_insert('location', frame=int(fr(b1)) + 1)
+        if it.get('path'):          # thrown / dropped: [[t, [x,y,z]], ...] (+ "spin": [rx, ry, rz] degrees per second while moving)
+            pth = it['path']; spin = it.get('spin')
+            for k_, (pt_, pp_) in enumerate(pth):
+                o.location = Vector(pp_); o.keyframe_insert('location', frame=max(1, fr(pt_)))
+                if spin:
+                    tt_ = pt_ - pth[0][0]
+                    o.rotation_euler = Euler(tuple(math.radians(it.get('rot', [0, 0, 0])[j] + spin[j] * tt_) for j in range(3)))
+                    o.keyframe_insert('rotation_euler', frame=max(1, fr(pt_)))
+        if it.get('rot') and not it.get('spin'):
+            o.rotation_euler = Euler(tuple(math.radians(a_) for a_ in it['rot']))
 
 def attach(rig, side, item):
     """an item in a hand: a props.blend collection or an object already in the set"""
@@ -590,9 +623,11 @@ def attach(rig, side, item):
 # ---- animate characters ---------------------------------------------------------------------------------
 # keys: [t, {pose, legs, expr, look, props, rz, pos}]; walk: [[t0, t1, [x, y, z]], ...] (turns to face the way it walks)
 SEAT = ('sit', 'sit_wide', 'sit_cross', 'sit_swing')
-def place(rig, f, pos, rz, legs):
-    """key the rig root: pos = feet (standing) or seat surface (sitting)"""
+def place(rig, f, pos, rz, legs, rx=None):
+    """key the rig root: pos = feet (standing) or seat surface (sitting); rx = body tilt (lying -90 face up / +90 face down)"""
     p = Vector(pos)
+    if rx is not None:
+        rig.rotation_euler.x = math.radians(rx); rig.keyframe_insert('rotation_euler', index=0, frame=f)
     if legs in SEAT:
         p.z -= hip_height(rig) - 0.04
         fwd = Matrix.Rotation(math.radians(rz), 3, 'Z') @ Vector((0, -1, 0))
@@ -600,12 +635,12 @@ def place(rig, f, pos, rz, legs):
     rig.location = p; rig.keyframe_insert('location', frame=f)
     rig.rotation_euler.z = math.radians(rz); rig.keyframe_insert('rotation_euler', index=2, frame=f)
 
-def key_walk(rig, f0, f1, legs_phase=0.0):
-    """leg swing + bob between frames f0..f1 (about 2 steps per second)"""
+def key_walk(rig, f0, f1, legs_phase=0.0, run=False):
+    """leg swing + bob between frames f0..f1 (about 2 steps per second; run = 3.4 steps, bigger swing, bent arms)"""
     pb = rig.pose.bones
-    for f in range(int(f0), int(f1) + 1, 2):
-        ph = (f - f0) / FPS * 2 * math.pi * 1.0 + legs_phase
-        sw = 28 * math.sin(ph)
+    for f in range(int(f0), int(f1) + 1, 2 if not run else 1):
+        ph = (f - f0) / FPS * 2 * math.pi * (1.7 if run else 1.0) + legs_phase
+        sw = (44 if run else 28) * math.sin(ph)
         for side, sg in (('.L', 1), ('.R', -1)):
             th = pb.get('thigh_fk' + side); sh = pb.get('shin_fk' + side)
             if th:
@@ -616,8 +651,11 @@ def key_walk(rig, f0, f1, legs_phase=0.0):
         for side, sg in (('.L', 1), ('.R', -1)):      # arms swing opposite to the legs
             ua = pb.get('upper_arm_fk' + side)
             if ua:
-                ua.rotation_mode = 'XYZ'; ua.rotation_euler = Euler((math.radians(-sg * sw * 0.6), 0, math.radians(-30 if side == '.L' else 30)))
+                ua.rotation_mode = 'XYZ'; ua.rotation_euler = Euler((math.radians(-sg * sw * (0.9 if run else 0.6)), 0, math.radians(-30 if side == '.L' else 30)))
                 ua.keyframe_insert('rotation_euler', frame=f)
+            fa = pb.get('forearm_fk' + side)
+            if fa and run:
+                fa.rotation_mode = 'XYZ'; fa.rotation_euler = Euler((math.radians(75), 0, 0)); fa.keyframe_insert('rotation_euler', frame=f)
 
 for c in spec.get('chars', []):
     rig = chars[c['id']]
@@ -626,11 +664,11 @@ for c in spec.get('chars', []):
     keys.sort(key=lambda k: k[0])
     pos = list(bpy.data.objects['MARK_' + c['mark']].matrix_world.translation) if c.get('mark') else list(c['pos'])
     rz = c.get('rz', 0) if not c.get('mark') else math.degrees(bpy.data.objects['MARK_' + c['mark']].matrix_world.to_euler().z) + c.get('rz', 0)
-    state = {'pose': 'idle', 'expr': 'neutral', 'look': None, 'legs': 'stand', 'pos': pos, 'rz': rz}
+    state = {'pose': 'idle', 'expr': 'neutral', 'look': None, 'legs': 'stand', 'pos': pos, 'rz': rz, 'rx': c.get('rx', 0)}
     rig.rotation_mode = 'XYZ'
     if c.get('rx'):
         rig.rotation_euler.x = math.radians(c['rx'])
-    place(rig, 1, pos, rz, c.get('legs', 'stand'))
+    place(rig, 1, pos, rz, c.get('legs', 'stand'), c.get('rx', 0) if any('rx' in k_ for _, k_ in keys) else None)
     expr_spans = []
     for i, (t, k) in enumerate(keys):
         f = fr(t)
@@ -651,12 +689,14 @@ for c in spec.get('chars', []):
         if 'props' in k:
             for pk, pv in k['props'].items():
                 rig[pk] = pv; rig.keyframe_insert('["%s"]' % pk, frame=f)
-        if i and ('rz' in k or 'pos' in k):
-            place(rig, max(1, f - 5), state['pos'], state['rz'], state['legs'])
-            state['rz'] = k.get('rz', state['rz']); state['pos'] = k.get('pos', state['pos'])
-            place(rig, f, state['pos'], state['rz'], state['legs'])
+        if i and ('rz' in k or 'pos' in k or 'rx' in k):
+            hasx = 'rx' in k
+            place(rig, max(1, f - k.get('ease', 5)), state['pos'], state['rz'], state['legs'], state['rx'] if hasx else None)
+            state['rz'] = k.get('rz', state['rz']); state['pos'] = k.get('pos', state['pos']); state['rx'] = k.get('rx', state['rx'])
+            place(rig, f, state['pos'], state['rz'], state['legs'], state['rx'] if hasx else None)
     # walks: slide the root with ease, turn to face the direction, legs + arms swing
-    for w0, w1, dest in c.get('walk', []):
+    for wk in c.get('walk', []):
+        w0, w1, dest = wk[:3]; wopt = wk[3] if len(wk) > 3 else {}
         f0, f1 = fr(w0), fr(w1)
         p0 = Vector(state['pos']); p1 = Vector(dest) if len(dest) == 3 else Vector((dest[0], dest[1], p0.z))
         d = p1 - p0; d.z = 0
@@ -665,7 +705,7 @@ for c in spec.get('chars', []):
         place(rig, max(1, f0 - 1), p0, state['rz'], 'stand')
         place(rig, f0 + 5, p0 + d * 0.04, face, 'stand')
         place(rig, f1, p1, face, 'stand')
-        key_walk(rig, f0, f1)
+        key_walk(rig, f0, f1, run=wopt.get('run', False))
         key_legs(rig, f1 + 2, 'stand')
         key_pose(rig, f1 + 4, state['pose'])
         state['pos'] = list(p1); state['rz'] = face
@@ -688,6 +728,16 @@ for c in spec.get('chars', []):
         key_talk_head(rig, c['speaks'], cam, c.get('look'))
     for side, item in c.get('hold', {}).items():
         attach(rig, side, item)
+    for w in c.get('wear', []):       # {"prop": "PROP_Acc_Headphones", "off": t (slides down to the neck at t)}
+        w = {'prop': w} if isinstance(w, str) else w
+        hb = rig.pose.bones['head'].bone
+        for o in add_prop(w['prop']):
+            o.parent = rig; o.parent_type = 'BONE'; o.parent_bone = 'head'
+            o.matrix_parent_inverse = (hb.matrix_local @ Matrix.Translation((0, hb.length, 0))).inverted()
+            if w.get('off') is not None:
+                f_ = fr(w['off'])
+                o.keyframe_insert('location', frame=max(1, f_ - 1))
+                o.location = o.location + Vector((0, 0.03, -0.27)); o.keyframe_insert('location', frame=f_ + 5)
     # constant interpolation for mouth (snappy 2D-style), smooth for the rest
     if rig.animation_data and rig.animation_data.action:
         try:
