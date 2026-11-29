@@ -254,6 +254,47 @@ def deco_pillows(loc=(0, 0, 0), rz=0, parent=None, name='DecoPillows'):
         ball('%s_btn%d' % (name, k), (0.02, 0.01, 0.02), (x, -0.05 + 0.03 * (k % 2), 0.16), 'white', parent=g, ol=0)
     return g
 
+def gaming_pc(loc=(0, 0, 0), rz=0, parent=None, name='GamingPC'):
+    """desk gaming setup, screen facing -Y: monitor showing a bright platformer game, RGB keyboard + mouse,
+    tower with glowing fans, and a soft blue area light from the screen (lights the player's face at night)"""
+    for k, hx, st in (('pc_sky', '#4FA8FF', 1.4), ('pc_ground', '#3FCB5A', 1.3), ('pc_hero', '#FF4E4E', 1.6),
+                      ('pc_coin', '#FFD84A', 2.0), ('pc_enemy', '#A35BFF', 1.5), ('pc_plat', '#C9864A', 1.2),
+                      ('pc_rgb_m', '#FF3FD2', 3.0), ('pc_rgb_c', '#3FF2FF', 3.0), ('pc_hud', '#FFFFFF', 1.8)):
+        if k not in MATS:
+            MATS[k] = _flat_mat('M_' + k, hx, st)
+    g = group(name, loc, rz, parent)
+    # monitor (screen centre z 0.42, 0.62 x 0.36)
+    box(name + '_base', (0.24, 0.17, 0.016), (0, 0.13, 0.008), 'dgrey', parent=g, bevel=0.006, ol=0.002)
+    box(name + '_neck', (0.045, 0.03, 0.24), (0, 0.15, 0.13), 'dgrey', parent=g, bevel=0.006, ol=0.002)
+    box(name + '_bezel', (0.67, 0.035, 0.41), (0, 0.125, 0.42), 'dgrey', parent=g, bevel=0.01, ol=0.003)
+    sy = 0.1065
+    box(name + '_screen', (0.62, 0.002, 0.36), (0, sy, 0.42), 'pc_sky', parent=g, bevel=0, ol=0, shadow=False)
+    gz = lambda z: 0.42 - 0.18 + z                     # screen-bottom relative heights
+    box(name + '_ground', (0.62, 0.002, 0.06), (0, sy - 0.002, gz(0.03)), 'pc_ground', parent=g, bevel=0, ol=0, shadow=False)
+    for i, (x, z, w) in enumerate(((-0.12, 0.16, 0.12), (0.12, 0.23, 0.14))):
+        box('%s_plat%d' % (name, i), (w, 0.002, 0.025), (x, sy - 0.002, gz(z)), 'pc_plat', parent=g, bevel=0, ol=0, shadow=False)
+    box(name + '_hero', (0.035, 0.002, 0.05), (-0.2, sy - 0.004, gz(0.085)), 'pc_hero', parent=g, bevel=0, ol=0, shadow=False)
+    box(name + '_enemy', (0.04, 0.002, 0.035), (0.05, sy - 0.004, gz(0.078)), 'pc_enemy', parent=g, bevel=0, ol=0, shadow=False)
+    for i, (x, z) in enumerate(((-0.14, 0.21), (-0.10, 0.21), (0.10, 0.28), (0.14, 0.28), (0.21, 0.1))):
+        cyl('%s_coin%d' % (name, i), 0.011, 0.002, (x, sy - 0.004, gz(z)), 'pc_coin', rot=(90, 0, 0), parent=g, ol=0, bevel=0, n=12, shadow=False)
+    text(name + '_hud', 'LV 3   x12', (-0.18, sy - 0.004, gz(0.33)), 0.022, mat='pc_hud', rot=(90, 0, 0), parent=g)
+    # keyboard with RGB underglow, mouse on a pad
+    box(name + '_kb', (0.44, 0.14, 0.022), (-0.04, -0.13, 0.013), 'dgrey', parent=g, bevel=0.006, ol=0.002)
+    box(name + '_kbglow', (0.45, 0.15, 0.004), (-0.04, -0.13, 0.002), 'pc_rgb_m', parent=g, bevel=0, ol=0, shadow=False)
+    for r in range(4):
+        box('%s_keys%d' % (name, r), (0.40, 0.022, 0.004), (-0.04, -0.18 + r * 0.032, 0.026), 'pc_rgb_c' if r == 0 else 'ink', parent=g, bevel=0.002, ol=0)
+    box(name + '_pad', (0.24, 0.2, 0.003), (0.31, -0.13, 0.0015), 'ink', parent=g, bevel=0, ol=0)
+    ball(name + '_mouse', (0.032, 0.05, 0.02), (0.31, -0.13, 0.014), 'dgrey', parent=g, ol=0.002, nu=16, nv=8)
+    # tower with two glowing fans
+    box(name + '_tower', (0.2, 0.42, 0.46), (0.52, 0.08, 0.23), 'dgrey', parent=g, bevel=0.008, ol=0.003)
+    for i, z in enumerate((0.33, 0.15)):
+        cyl('%s_fan%d' % (name, i), 0.065, 0.006, (0.52, -0.133, z), 'pc_rgb_c' if i == 0 else 'pc_rgb_m', rot=(90, 0, 0), parent=g, ol=0, bevel=0, n=24, shadow=False)
+    # the screen's light on the player
+    ld = bpy.data.lights.new(name + '_light', 'AREA'); ld.energy = 18.0; ld.size = 0.6; ld.color = (0.55, 0.75, 1.0)
+    lo = bpy.data.objects.new(name + '_light', ld); lo.location = (0, 0.06, 0.42); lo.rotation_euler = (math.radians(-90), 0, 0)
+    lo.parent = g; COL.objects.link(lo)
+    return g
+
 def hot_sauce(loc=(0, 0, 0), rz=0, parent=None, name='HotSauce'):
     g = group(name, loc, rz, parent)
     cyl(name + '_body', 0.025, 0.12, (0, 0, 0.06), 'red', parent=g, ol=0.002)
@@ -490,6 +531,13 @@ def flashlight(loc=(0, 0, 0), rz=0, parent=None, name='Flashlight'):
     cyl(name + '_body', 0.018, 0.16, (0, 0, 0.018), 'red', rot=(0, 90, 0), parent=g, ol=0.002)
     cyl(name + '_head', 0.028, 0.05, (0.10, 0, 0.028), 'black', r2=0.02, rot=(0, -90, 0), parent=g, ol=0.002)
     cyl(name + '_lens', 0.026, 0.004, (0.126, 0, 0.028), 'glow', rot=(0, 90, 0), parent=g, ol=0)
+    return g
+
+def duvet(loc=(0, 0, 0), rz=0, parent=None, name='Duvet'):
+    """a puffy duvet lump lying over one person in bed (origin: bottom centre, long side along Y), pulled up over the face by moving it +Y"""
+    g = group(name, loc, rz, parent)
+    box(name + '_puff', (0.86, 1.1, 0.26), (0, 0, 0.13), 'pink', parent=g, bevel=0.12, ol=0.004)        # body top ~0.25 above the mattress: the face stays visible
+    box(name + '_fold', (0.88, 0.16, 0.28), (0, 0.5, 0.14), 'white', parent=g, bevel=0.07, ol=0.003)   # turned-down cover edge at the head end
     return g
 
 def blanket(loc=(0, 0, 0), rz=0, parent=None, name='Blanket'):

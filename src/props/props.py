@@ -36,6 +36,7 @@ ITEMS = [
     ('Phone_Call', phone_call, {}),
     ('Phone_Text', phone_text, {}),
     ('Gamepad', gamepad, {}),
+    ('GamingPC', gaming_pc, {}),
     ('Pillow', pillow, {}),
     ('Keys', keys, {}),
     ('FryingPan', frying_pan, {}),
@@ -81,6 +82,7 @@ ITEMS = [
     ('Candle', candle, {}),
     ('Flashlight', flashlight, {}),
     ('Blanket', blanket, {}),
+    ('Duvet', duvet, {}),
     # moving / outside
     ('MovingBox', moving_box, {}),
     ('InflatableGuitar', inflatable_guitar, {}),
@@ -92,8 +94,8 @@ ITEMS = [
     ('Acc_TowelTurban', None, {}),
     ('Acc_Headphones', None, {}),
 ]
-BIG = {'Car': 5.0, 'Tree': 3.0, 'Blanket': 1.5, 'PromposalPoster': 1.2, 'Acc_FaceMask': 0.8,
-       'Acc_ClayStripe': 0.8, 'Acc_TowelTurban': 0.8, 'Acc_Headphones': 0.8, 'DecoPillows': 2.0}
+BIG = {'Car': 5.0, 'Tree': 3.0, 'Blanket': 1.5, 'Duvet': 1.5, 'PromposalPoster': 1.2, 'Acc_FaceMask': 0.8,
+       'Acc_ClayStripe': 0.8, 'Acc_TowelTurban': 0.8, 'Acc_Headphones': 0.8, 'DecoPillows': 2.0, 'GamingPC': 1.4}
 
 x, y, row_h = 0.0, 0.0, 0.0
 for nm, fn, kw in ITEMS:

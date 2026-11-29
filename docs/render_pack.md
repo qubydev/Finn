@@ -89,20 +89,19 @@ If `sysutil` isn't there, set `ROOT` to the workspace folder and `PY` to `sys.ex
 
 ## Colab side (for reference: the user does this)
 
-Cell 1:
+Cell 1 (no API keys: rendering needs none):
 ```python
-import os
-os.environ['ELEVENLABS_API_KEY'] = '...'
-# !rm -rf Finn
+!rm -rf Finn          # ALWAYS: otherwise git clone skips the old folder and Colab renders with an old library
 !git clone https://github.com/qubydev/Finn.git
 ```
+If Colab renders look different from local renders (e.g. Rosie with her old red hair), the runtime still has an old clone: re-run cell 1.
 
 Cell 2:
 ```python
 %run Finn/colab.py
 ```
 
-Then the user opens the printed `Finn render: https://…` link, uploads `render_pack.zip`, picks the quality (Ultra-low 240p / Draft 360p / Preview 540p / Final 1080p) and clicks Start. Logs stream live in the app and in the cell. When it finishes, the video can be downloaded from the app.
+Then the user opens the printed `Finn render: https://…` link, uploads `render_pack.zip`, picks the quality (Ultra-low 240p / Draft 360p / Preview 540p / Final 1080p) and, optionally, a **Start / End time** (mm:ss; empty = the whole video). Only the shots overlapping that range are rendered and cut (a rewind effect inside the range also renders the earlier shots it replays). The log is shown live (open by default), printed in the cell, and saved as `projects/<project>/<part>/renders/render_log.txt` (downloadable in the app): range -> shots, each shot's start, Blender output, time per shot, failures with the log tail, the cut, and a summary.
 
 ## Checklist
 

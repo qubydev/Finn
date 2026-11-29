@@ -31,6 +31,8 @@ You look at her. You look at your front door. You look back at her.
 
 Okay, let's go back a little.
 
+[SFX: rewind]
+
 You're Finn, twenty years old, a college student, and you live alone in a small one-bedroom apartment. Your life is pretty simple. College, video games, drawing comics, and occasionally remembering to eat something that isn't instant noodles.
 
 Last night, your best friend Leo called you.
@@ -84,6 +86,14 @@ You practically tackle the door trying to get there before her.
 "Whoa. What's the rush?"
 
 "Nothing. There's just some... private stuff in here."
+
+"Private stuff?"
+
+"Art!"
+
+"Private art?"
+
+"Normal art!"
 
 She laughs. "Relax, Finn. I'm not going to search your underwear drawer."
 
@@ -630,6 +640,8 @@ Then she closes the sketchbook, puts it on your desk, and walks out of the room.
 "Bro, go after her!"
 
 But you can't move.
+
+You hear the front door open.
 
 And then it closes.
 

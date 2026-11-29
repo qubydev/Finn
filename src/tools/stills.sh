@@ -6,7 +6,7 @@
 cd "$(dirname "$0")/../.."
 EP=$1; shift
 P=projects/$EP
-if (( $# )); then shots=("$@"); else shots=($(python3 -c "import json;print(' '.join(s['name'] for s in json.load(open('$P/shots.json'))))")); fi
+if (( $# )); then shots=("$@"); else shots=($(python3 -c "import json;print(' '.join(s['name'] for s in json.load(open('$P/shots.json')) if not s.get('fx')))")); fi
 mkdir -p $P/renders/stills
 n=${#shots}; i=0
 for s in $shots; do

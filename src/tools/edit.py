@@ -4,6 +4,9 @@ Cut an episode together: shot frames (in shots.json order) + voice-over + burned
 Subtitles: reference style - 2..3 words at a time, Montserrat ExtraBold, white with a thick dark outline,
 centred in the lower third, timed to the words (audio/timeline.json).
 A shot with no finished render yet is filled with its preview / still (or black) so timing stays right.
+Edit-only effects (shot.py renders nothing for these):
+  {'fx': 'rewind', 'rewind': [ta, tb]}  plays the part's footage from tb back to ta, speeding up, black & white, VHS look
+  {'fade_in': sec}                       the shot fades up from black
 Output: <episode>/edit/<name>.mp4
 """
 import json, os, sys, subprocess, shutil, re
@@ -30,6 +33,7 @@ if RES:
     W, H = [int(v) for v in RES.lower().split('x')]
     W, H = W + W % 2, H + H % 2       # h264 needs even sizes
 shots = json.load(open(os.path.join(EPD, 'shots.json'), encoding='utf-8'))
+ALL = list(shots)
 names = [s['name'] for s in shots]
 a, b = names.index(arg('--from', names[0])), names.index(arg('--to', names[-1]))
 shots = shots[a:b + 1]
@@ -94,15 +98,75 @@ NTOT = sum(max(1, int(round((s['t1'] - s['t0']) * FPS))) for s in shots)
 PROG = os.path.join(EPD, 'renders', 'progress.txt')
 def prog(txt):
     open(PROG, 'w', encoding='utf-8').write(txt + '\n')
-for s in shots:
+def src_dir(s):
     nf = max(1, int(round((s['t1'] - s['t0']) * FPS)))
     cands = ([os.path.join(EPD, 'renders', s['name'] + ('_draft' if DRAFT else '_preview' if PREVIEW else '') + '_' + RES)] if RES else []) + [os.path.join(EPD, 'renders', s['name'] + ('_draft' if DRAFT else '_preview' if PREVIEW else '')), os.path.join(EPD, 'renders', s['name']),
              os.path.join(EPD, 'renders', s['name'] + '_draft'), os.path.join(EPD, 'renders', s['name'] + '_preview')]
-    src = None
     for c in cands:
         # complete = the last frame exists (draft renders are every other frame: 0001, 0003, ...)
         if os.path.isdir(c) and (os.path.exists(os.path.join(c, '%04d.png' % nf)) or os.path.exists(os.path.join(c, '%04d.png' % (nf - 1)))):
-            src = c; break
+            return c
+    return None
+
+def frame_at(t):
+    """the rendered frame of the part at time t (any shot, not only the ones being cut), or None"""
+    for x in ALL:
+        if x['t0'] <= t < x['t1'] and not x.get('fx'):
+            d = src_dir(x)
+            if not d:
+                return None
+            i = int((t - x['t0']) * FPS) + 1
+            for k in (i, i - 1, i + 1):
+                fp = os.path.join(d, '%04d.png' % k)
+                if os.path.exists(fp):
+                    return Image.open(fp).convert('RGB')
+            return None
+    return None
+
+from PIL import ImageOps, ImageEnhance, ImageFilter
+import random as _rnd
+def rewind_frame(s, i, nf):
+    """frame i of a rewind shot: footage from tb back to ta, accelerating, black & white, VHS tracking lines + a ◀◀ badge"""
+    ta, tb = s['rewind']
+    u = i / max(1, nf - 1)
+    t = tb - (tb - ta) * (u ** 1.6)                      # starts slow, then flies back
+    img = frame_at(min(max(t, ta), tb - 1e-3)) or Image.new('RGB', (W, H), (0, 0, 0))
+    if img.size != (W, H):
+        img = img.resize((W, H), Image.LANCZOS)
+    g = ImageEnhance.Contrast(ImageOps.grayscale(img)).enhance(1.35)
+    g = ImageEnhance.Brightness(g).enhance(0.92)
+    r = _rnd.Random(i * 7919)
+    px = g.load()
+    for _ in range(2):                                   # tracking bands: a few rows shifted and brightened
+        y0 = r.randrange(0, H); hh = r.randrange(max(2, H // 90), max(4, H // 30)); sh = r.randrange(-W // 25, W // 25)
+        band = g.crop((0, y0, W, min(H, y0 + hh)))
+        band = ImageEnhance.Brightness(band).enhance(1.5)
+        g.paste(band, (sh, y0))
+    noise = Image.effect_noise((W, H), 38).convert('L')
+    g = Image.blend(g, noise, 0.10)
+    out = g.convert('RGB')
+    d = ImageDraw.Draw(out)
+    sz = int(H * 0.06); x0, y0 = int(W * 0.05), int(H * 0.07)
+    if (i // 6) % 2 == 0:                                # blinking ◀◀ REWIND
+        for k in range(2):
+            ox = x0 + k * int(sz * 0.75)
+            d.polygon([(ox + sz * 0.75, y0), (ox + sz * 0.75, y0 + sz), (ox, y0 + sz / 2)], fill=(255, 255, 255))
+        f2 = ImageFont.truetype(os.path.join(ROOT, 'assets', 'fonts', 'Montserrat-VF.ttf'), int(sz * 0.8))
+        f2.set_variation_by_name('ExtraBold')
+        d.text((x0 + int(sz * 1.75), y0 + int(sz * 0.05)), 'REWIND', font=f2, fill=(255, 255, 255))
+    if nf - i <= 3:                                      # last frames dip to black (the next shot fades in)
+        out = ImageEnhance.Brightness(out).enhance((nf - i - 1) / 3.0)
+    return out
+
+for s in shots:
+    nf = max(1, int(round((s['t1'] - s['t0']) * FPS)))
+    if s.get('fx') == 'rewind':
+        for i in range(nf):
+            rewind_frame(s, i, nf).save(os.path.join(tmp, '%05d.jpg' % n), quality=93)
+            n += 1
+        print(s['name'], 'rewind', s['rewind'], nf)
+        continue
+    src = src_dir(s)
     still = os.path.join(EPD, 'renders', s['name'] + '_still.png')
     last = None
     for i in range(nf):
@@ -118,6 +182,8 @@ for s in shots:
         if img.size != (W, H):
             img = img.resize((W, H), Image.LANCZOS)
         t = s['t0'] + i / FPS
+        if s.get('fade_in') and i / FPS < s['fade_in']:
+            img = ImageEnhance.Brightness(img).enhance((i / FPS / s['fade_in']) ** 1.5)
         img = burn(img, sub_at(t))
         img.save(os.path.join(tmp, '%05d.jpg' % n), quality=93)
         n += 1

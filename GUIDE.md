@@ -22,7 +22,7 @@ This folder is a **workspace for making many animated videos** with the same rec
 | 1 | **Script** | AI writes, user approves | `projects/<name>/script.md` + `cast.json` (who says each quote; voice ids), then `python3 src/tools/prepare_script.py <name>` | checks the quote count |
 | 2–4 | **Voice-over (default: ElevenLabs, AI does it)** | AI | `cast.json` `"voiceover": "generated"` + `"tts": {"voices": {"N": narrator, "F": .., "R": ..}}`, then `python3 src/tools/voice.py <name>`. Narration per paragraph + each quote in its character's voice; the API's character timestamps give exact word times, so **no Whisper step**. Cached in `audio/tts/` (only changed lines are regenerated). Narrator voice: `a9ctrj1bOJsjnKNK157G` (the user's choice). | `audio/vo.wav`, `audio/timeline.json`, `audio/lines/*.wav` |
 | 2–4 alt | *Voice-over recorded by the user* (only if the user records) | User + AI | `"voiceover": "full"`, the user's file in `audio/voiceover.*`. Then `.venv/bin/python src/tools/transcribe.py <name>` → `python3 src/tools/align.py <name>`. Fish Audio is retired: all generated speech is ElevenLabs. | same |
-| 4b | **Sound effects** | AI | A paragraph `[SFX: name]` in `script.md` (one tag per line for repeats) plays `assets/sfx/<name>.wav` there instead of being read aloud (e.g. the alarm `[SFX: alarm_beep]` ×3). Make / add sounds with `python3 src/tools/make_sfx.py`. No subtitles, no lip-sync; shots can cut on it like any line. | in `vo.wav` + timeline (speaker `SFX`) |
+| 4b | **Sound effects** | AI | A paragraph `[SFX: name]` in `script.md` (one tag per line for repeats) plays `assets/sfx/<name>.wav` there instead of being read aloud (e.g. the alarm `[SFX: alarm_beep]` ×3). Make / add sounds with `python3 src/tools/make_sfx.py`. No subtitles, no lip-sync; shots can cut on it like any line. **Rewind:** `[SFX: rewind]` + a shot `shot('srw', C(n), C(n+1), {}, [], fx='rewind', rewind=[t_from, t_to])` plays the footage t_to→t_from backwards fast in B&W (VHS look, edit.py only, nothing rendered); give the next shot `fade_in=0.6`. | in `vo.wav` + timeline (speaker `SFX`) |
 | 5 | **Cut into parts** | AI | One part per chunk the user gives: put a line `# Part N` before each new chunk in `script.md`, then `python3 src/tools/parts.py <name>` cuts exactly there. Never split a chunk the user gave. (No markers = one single part; about-4-minute parts only with `--auto` when the user asks.) | `parts.json`, `part1/`, `part2/` … |
 | 6 | **Shots** (per part) | AI | Write `partN/shots.py`, tying every cut to **script lines / words** (`C(line)`, `W(line, word)`), never to raw seconds, so shots follow any new audio. Run it, then check framing with stills. | `partN/shots.json`, `renders/<shot>_still.png` |
 | 7 | **360p draft** | AI | `src/tools/render_queue.sh <name>/partN --draft`, then `python3 src/tools/edit.py <name>/partN --draft --out draft` | `partN/edit/draft.mp4` |
@@ -127,7 +127,7 @@ video1/                          (workspace root; the name is historical)
 | `prepare_script.py <p>` | Checks script + `cast.json` (quote count, speakers, length) and writes `script_tts.txt`. |
 | `voice.py <p> [--force]` | ElevenLabs voice track for the whole script (narrator + characters, `cast.json` `tts`), exact word timing, cached per line. Key `ELEVEN_LABS_API_KEY` in `.env` (it can't list voices, so ids go in cast.json). Progress: `audio/voice_progress.txt`. |
 | `make_render_pack.py <p>/partN [--quality low\|draft\|preview\|final]` | Colab render pack: `render.json` (the shots) + the project's audio → `partN/render_pack.zip`. Taken from the GitHub repo with `sysutil.py` (its helper). See `docs/render_pack.md`. |
-| `make_sfx.py` | Builds the shared sound effects in `assets/sfx/` (alarm_beep, …). |
+| `make_sfx.py` | Builds the shared sound effects in `assets/sfx/` (alarm_beep, rewind, …). |
 | `retime_shots.py <p>/partN <old timeline.json>` | After cutting / adding script lines: maps old lines to new ones by text, re-times every `C()` / `W()` in shots.py and deletes the shots whose lines were cut. Copy `audio/timeline.json` aside before running `voice.py`. |
 | `stills.sh <p>/partN [shots]` | One draft still per shot + `renders/stills_sheet.jpg` for the framing check. |
 | `transcribe.py <p>` | Local Whisper (faster-whisper, `small.en`; `--model medium.en` for more accuracy). Run with `.venv/bin/python`. |
@@ -257,7 +257,7 @@ Every character has 2D sprite faces:
 
 | Project | Status (details in its `notes.md`) |
 |---|---|
-| `crush_roommate` | 15.9 min (cut + the Mr. Flashlight scene), ElevenLabs only, alarm = real SFX, ONE part: part1 = 418 shots; not rendered (the user said don't render). |
+| `crush_roommate` | 16.0 min (cut + the Mr. Flashlight scene + a rewind effect after "let's go back a little"), ElevenLabs only, alarm = real SFX, ONE part: part1 = 419 shots; not rendered (the user said don't render). |
 
 ---
 

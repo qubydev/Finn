@@ -1,7 +1,9 @@
 """
 Gradio render app. Started by colab.py (repo root); also runs locally: python src/tools/colab_app.py --local
-Upload a render pack (src/tools/make_render_pack.py: render.json + the project's audio), then Start:
-renders every shot with the repo's library, cuts the video with voice-over + subtitles, shows it for download.
+Upload a render pack (src/tools/make_render_pack.py: render.json + the project's audio), pick a quality and optionally a
+time range (Start / End, e.g. 4:30 - 6:00), then Start: renders the shots of that range with the repo's library, cuts
+that part with voice-over + subtitles, shows it for download. The full log is shown live and saved
+(renders/render_log.txt, downloadable).
 Env: BLENDER (default /content/blender/blender), FINN_BLENDER_ARGS (default from /content/blender_args.txt).
 """
 import glob, json, os, re, shlex, shutil, subprocess, sys, threading, time, zipfile
@@ -24,6 +26,8 @@ def quality_label(name):
     """pack quality name (low / draft / preview / final) -> the radio label"""
     return next((k for k, v in QUALITY.items() if v[2] == name), next(k for k, v in QUALITY.items() if v[2] == DEFAULT_QUALITY))
 STATE = {'stop': False, 'procs': [], 'running': False}
+STARTED = {}
+LOGFILE = {'path': None}
 LOCK = threading.Lock()
 
 
@@ -50,6 +54,42 @@ def take_pack(path):
     return ep, quality_label(job.get('quality', DEFAULT_QUALITY))
 
 
+def parse_time(txt):
+    """'4:30' / '270' / '1:02:03' / '4:30.5' -> seconds; '' -> None"""
+    txt = (txt or '').strip()
+    if not txt:
+        return None
+    sec = 0.0
+    for part in txt.split(':'):
+        sec = sec * 60 + float(part)
+    return sec
+
+
+def select_shots(shots, t_start=None, t_end=None, first='', last=''):
+    """the shots to cut: a time range (shots overlapping it) wins over From / To shot names; default all"""
+    names = [s['name'] for s in shots]
+    if t_start is not None or t_end is not None:
+        lo = shots[0]['t0'] if t_start is None else t_start
+        hi = shots[-1]['t1'] if t_end is None else t_end
+        sel = [s for s in shots if s['t1'] > lo + 1e-6 and s['t0'] < hi - 1e-6]
+        if not sel:
+            raise ValueError('no shots between %s and %s (the video is %s long)' % (hms(lo), hms(hi), hms(shots[-1]['t1'])))
+        return sel
+    a = names.index(first) if first in names else 0
+    b = names.index(last) if last in names else len(names) - 1
+    return shots[a:b + 1]
+
+
+def helpers_for(shots, sel):
+    """shots an edit effect inside the selection reads frames from (a rewind replays earlier footage): render them too"""
+    need = []
+    for s in sel:
+        if s.get('fx') == 'rewind':
+            ta, tb = s['rewind']
+            need += [x for x in shots if not x.get('fx') and x['t1'] > ta and x['t0'] < tb and x not in sel and x not in need]
+    return need
+
+
 def make_shots(ep):
     """the pack's shot list -> shots.json (what shot.py / edit.py read)"""
     shots = json.load(open(os.path.join(REPO, 'projects', ep, 'render.json'), encoding='utf-8'))['shots']
@@ -58,6 +98,8 @@ def make_shots(ep):
 
 
 def expected(s, draft):
+    if s.get('fx'):                 # edit-only effect shot (rewind): no frames to render
+        return 0
     nf = max(1, int(round((s['t1'] - s['t0']) * FPS)))
     return (nf + 1) // 2 if draft else nf
 
@@ -107,13 +149,19 @@ def tail_new(shot, logfile):
     return out
 
 
-def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
+def run(ep, quality, jobs=2, skip_done=True, first='', last='', t_start='', t_end=''):
     """generator -> (status markdown, log text, video path or None)"""
     log = []
+    logf = os.path.join(render_dir(ep), 'render_log.txt'); os.makedirs(os.path.dirname(logf), exist_ok=True)
+    LOGFILE['path'] = logf
+    with open(logf, 'a', encoding='utf-8') as fh:
+        fh.write('\n' + '=' * 70 + '\n' + time.strftime('%Y-%m-%d %H:%M:%S ') + 'new run\n')
     def L(msg):
         log.append(time.strftime('%H:%M:%S ') + msg)
         print(log[-1], flush=True)                 # also in the Colab cell
-        return '\n'.join(log[-400:])
+        with open(logf, 'a', encoding='utf-8') as fh:   # and in renders/render_log.txt (downloadable)
+            fh.write(log[-1] + '\n')
+        return '\n'.join(log[-600:])
     flags, suf, vname = QUALITY[quality]
     draft = '--draft' in flags
     if not os.path.isdir(os.path.join(REPO, 'assets', 'polyhaven', 'textures')):
@@ -125,11 +173,24 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
         yield '❌ %s' % e, L(str(e)), None; return
     if not shots:
         yield '`%s` has no shots yet.' % ep, '', None; return
-    names = [s['name'] for s in shots]
-    a = names.index(first) if first in names else 0
-    b = names.index(last) if last in names else len(names) - 1
-    shots = shots[a:b + 1]
+    all_shots = shots; names = [s['name'] for s in shots]
+    try:
+        ts, te = parse_time(t_start), parse_time(t_end)
+        shots = select_shots(all_shots, ts, te, first, last)
+    except ValueError as e:
+        yield '❌ %s' % e, L(str(e)), None; return
+    whole = shots[0] is all_shots[0] and shots[-1] is all_shots[-1]
+    L('part %s: %d shots, %s of video' % (ep, len(all_shots), hms(all_shots[-1]['t1'])))
+    L('range: %s - %s  ->  shots %s..%s (%d shots, %s - %s)' % (t_start or 'start', t_end or 'end', shots[0]['name'], shots[-1]['name'],
+                                                                 len(shots), hms(shots[0]['t0']), hms(shots[-1]['t1'])))
+    L('quality: %s  (blender flags %s)' % (quality, ' '.join(flags) or 'none'))
+    extra = helpers_for(all_shots, shots)
+    if extra:
+        L('the rewind effect replays earlier footage: also rendering %s (not in the cut)' % ', '.join(x['name'] for x in extra))
+    cut = shots
+    shots = extra + shots
     total = sum(expected(s, draft) for s in shots)
+    L('shots to render: %s' % ', '.join(s['name'] for s in shots))
     rd = render_dir(ep); os.makedirs(rd, exist_ok=True)
     pending, failed = [], []
     for s in shots:
@@ -162,8 +223,10 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
                                      env=dict(os.environ, PYTHONUNBUFFERED='1'))
                 running[s['name']] = (p, s, lf)
                 OFFSET[s['name']], LAST_OUT[s['name']] = 0, time.time()
+                STARTED[s['name']] = time.time()
                 STATE['procs'] = [x[0] for x in running.values()]
-                L('started %s (%d frames)' % (s['name'], expected(s, draft)))
+                L('started %s  (%s - %s, %d frames, %d chars, set %s)' % (s['name'], hms(s['t0']), hms(s['t1']), expected(s, draft),
+                                                                        len(s.get('chars', [])), s.get('set', '?')))
             for n, (p, s, lf) in list(running.items()):
                 for line in tail_new(n, lf):                   # Blender's own output, live
                     L('%s | %s' % (n, line))
@@ -175,8 +238,9 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
                         L('%s | %s' % (n, line))
                     del running[n]
                     got = rendered(ep, s, suf)
+                    took = time.time() - STARTED.get(n, time.time())
                     if p.returncode == 0 and got >= expected(s, draft):
-                        L('%s done' % n)
+                        L('%s done in %s (%d frames, %.1fs/frame)' % (n, hms(took), got, took / max(1, got)))
                     else:
                         failed.append(n)
                         tail = open(lf, encoding='utf-8', errors='replace').read().splitlines()[-12:]
@@ -195,26 +259,38 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
                 p.kill()
         STATE['running'] = False
 
-    out_name = '%s_%s' % (ep.replace('/', '_'), vname) + ('' if (a == 0 and b == len(names) - 1) else '_%s-%s' % (shots[0]['name'], shots[-1]['name']))
+    L('render finished: %d shots ok, %d failed%s, %s' % (len(shots) - len(failed), len(failed), (' (' + ', '.join(failed) + ')') if failed else '', hms(time.time() - t0)))
+    tag = '' if whole else '_%s-%s' % (hms(cut[0]['t0']).replace(':', '.'), hms(cut[-1]['t1']).replace(':', '.'))
+    out_name = '%s_%s%s' % (ep.replace('/', '_'), vname, tag)
     cmd = [sys.executable, os.path.join(REPO, 'src', 'tools', 'edit.py'), ep, '--out', out_name,
-           '--from', shots[0]['name'], '--to', shots[-1]['name']] + flags
-    L('cutting the video')
+           '--from', cut[0]['name'], '--to', cut[-1]['name']] + flags
+    L('cutting the video: %s..%s -> %s.mp4' % (cut[0]['name'], cut[-1]['name'], out_name))
     prog = os.path.join(rd, 'progress.txt')
     if os.path.exists(prog):
         os.remove(prog)
     lf = os.path.join(rd, 'edit.log')
-    p = subprocess.Popen(cmd, cwd=REPO, stdout=open(lf, 'w', encoding='utf-8'), stderr=subprocess.STDOUT)
+    p = subprocess.Popen(cmd, cwd=REPO, stdout=open(lf, 'w', encoding='utf-8'), stderr=subprocess.STDOUT,
+                         env=dict(os.environ, PYTHONUNBUFFERED='1'))
     STATE['procs'] = [p]
+    OFFSET['edit'], LAST_OUT['edit'] = 0, time.time()
+    last_msg = ''
     while p.poll() is None:
         if STATE['stop']:
             p.kill(); yield '⏹ Stopped during the cut.', L('stopped'), None; return
+        for line in tail_new('edit', lf):
+            L('edit | %s' % line)
         msg = open(prog, encoding='utf-8', errors='replace').read().strip() if os.path.exists(prog) else 'starting'
-        yield '### Cutting the video\n' + msg, '\n'.join(log[-400:]), None
+        if msg != last_msg and ('%' in msg) and msg[-6:] != last_msg[-6:]:
+            last_msg = msg
+        yield '### Cutting the video\n' + msg, '\n'.join(log[-600:]), None
         time.sleep(2)
+    for line in tail_new('edit', lf):
+        L('edit | %s' % line)
     out = os.path.join(REPO, 'projects', ep, 'edit', out_name + '.mp4')
     if p.returncode != 0 or not os.path.exists(out):
         yield '❌ The cut failed (see log).', L(open(lf, encoding='utf-8', errors='replace').read()[-2000:]), None; return
-    L('video ready: %s' % out)
+    L('video ready: %s (%.1f MB)' % (out, os.path.getsize(out) / 1e6))
+    L('log saved: %s' % logf)
     yield ('### ✅ Done in %s\n%s%s' % (hms(time.time() - t0), os.path.basename(out),
                                        ('\n\n⚠️ failed shots (black): ' + ', '.join(failed)) if failed else '')), '\n'.join(log[-400:]), out
 
@@ -231,7 +307,7 @@ def stop():
 VIEW = {'status': '', 'log': '', 'video': None, 'busy': False}
 
 
-def start_bg(ep, quality, jobs, skip_done, first, last):
+def start_bg(ep, quality, jobs, skip_done, first, last, t_start='', t_end=''):
     """run the render in a background thread; the page polls VIEW (tunnels like trycloudflare buffer streamed updates)"""
     if VIEW['busy']:
         return 'Already running.'
@@ -241,7 +317,7 @@ def start_bg(ep, quality, jobs, skip_done, first, last):
 
     def work():
         try:
-            for st, lg, vid in run(ep, quality, jobs, skip_done, first, last):
+            for st, lg, vid in run(ep, quality, jobs, skip_done, first, last, t_start, t_end):
                 VIEW.update(status=st, log=lg, video=vid or VIEW['video'])
         except Exception as e:
             VIEW['status'] = '❌ %s' % e
@@ -262,7 +338,7 @@ def ui():
             sh = make_shots(ep)
         except Exception as e:
             return '❌ %s' % e
-        return '`%s`: %d shots, %s of video.' % (ep, len(sh), hms(sh[-1]['t1'] - sh[0]['t0'])) if sh else '`%s` has no shots yet.' % ep
+        return ('`%s`: %d shots, %s of video. Leave Start / End empty for all of it.' % (ep, len(sh), hms(sh[-1]['t1'] - sh[0]['t0']))) if sh else '`%s` has no shots yet.' % ep
 
     def upload(path):
         try:
@@ -278,11 +354,15 @@ def ui():
             q = gr.Radio(list(QUALITY), value=quality_label(DEFAULT_QUALITY), label='Quality')
         up = gr.File(label='Upload a render pack (.zip from make_render_pack.py)', file_types=['.zip'], type='filepath')
         msg = gr.Markdown()
+        with gr.Row():
+            t_start = gr.Textbox(label='Start time (mm:ss, empty = beginning)', placeholder='e.g. 4:30')
+            t_end = gr.Textbox(label='End time (mm:ss, empty = end)', placeholder='e.g. 6:00')
+        rng = gr.Markdown()
         with gr.Accordion('Options', open=False):
             jobs = gr.Slider(1, 3, value=2, step=1, label='Blender jobs at once')
             skip = gr.Checkbox(value=True, label='Skip shots already rendered')
             with gr.Row():
-                first = gr.Textbox(label='From shot', placeholder='s001')
+                first = gr.Textbox(label='From shot (used only when no time range is set)', placeholder='s001')
                 last = gr.Textbox(label='To shot', placeholder='s110')
         with gr.Row():
             start_b = gr.Button('Start render', variant='primary')
@@ -290,20 +370,34 @@ def ui():
         status = gr.Markdown()
         video = gr.Video(label='Result')
         dl = gr.File(label='Download')
-        with gr.Accordion('Log', open=False):
-            logbox = gr.Textbox(lines=18, max_lines=18, show_label=False, autoscroll=True)
+        with gr.Accordion('Log (live; also saved as renders/render_log.txt)', open=True):
+            logbox = gr.Textbox(lines=22, max_lines=22, show_label=False, autoscroll=True)
+            logdl = gr.File(label='Download the full log')
 
         shown = gr.State(None)                     # video path this page already shows
         timer = gr.Timer(2)
 
-        def go(ep, quality, j, sk, f, l):
-            return start_bg(ep, quality, int(j), sk, (f or '').strip(), (l or '').strip())
+        def go(ep, quality, j, sk, f, l, ts, te):
+            return start_bg(ep, quality, int(j), sk, (f or '').strip(), (l or '').strip(), (ts or '').strip(), (te or '').strip())
+
+        def preview_range(ep, ts, te):
+            """what a time range selects, before starting"""
+            if not ep:
+                return ''
+            try:
+                sh = make_shots(ep); sel = select_shots(sh, parse_time(ts), parse_time(te))
+            except Exception as e:
+                return '⚠️ %s' % e
+            ex = helpers_for(sh, sel)
+            return ('Will render **%s..%s** (%d shots, %s - %s, ~%s of video)%s' %
+                    (sel[0]['name'], sel[-1]['name'], len(sel), hms(sel[0]['t0']), hms(sel[-1]['t1']), hms(sel[-1]['t1'] - sel[0]['t0']),
+                     ('; plus %d earlier shots the rewind effect replays' % len(ex)) if ex else ''))
 
         def poll(cur):
-            v = VIEW['video']
+            v = VIEW['video']; lp = LOGFILE['path'] if LOGFILE['path'] and os.path.exists(LOGFILE['path']) else None
             if v == cur:
-                return VIEW['status'], VIEW['log'], gr.update(), gr.update(), cur
-            return VIEW['status'], VIEW['log'], v, v, v
+                return VIEW['status'], VIEW['log'], gr.update(), gr.update(), cur, lp
+            return VIEW['status'], VIEW['log'], v, v, v, lp
 
         def refresh(cur):
             ps = parts()
@@ -313,9 +407,11 @@ def ui():
         demo.load(refresh, part, part, queue=False)
         up.upload(upload, up, [part, q, msg], queue=False)
         part.change(info, part, msg, queue=False)
-        start_b.click(go, [part, q, jobs, skip, first, last], status, queue=False)
+        start_b.click(go, [part, q, jobs, skip, first, last, t_start, t_end], status, queue=False)
+        t_start.change(preview_range, [part, t_start, t_end], rng, queue=False)
+        t_end.change(preview_range, [part, t_start, t_end], rng, queue=False)
         stop_b.click(lambda: stop() or '⏹ Stopping…', None, status, queue=False)
-        timer.tick(poll, shown, [status, logbox, video, dl, shown], queue=False)
+        timer.tick(poll, shown, [status, logbox, video, dl, shown, logdl], queue=False)
     return demo
 
 

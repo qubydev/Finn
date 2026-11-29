@@ -1,7 +1,6 @@
 """
 Google Colab entry point. After cloning:  %run Finn/colab.py
-Installs what's missing (Blender, libraries, Poly Haven assets), writes .env from the environment's *_API_KEY
-variables, then opens the render app and prints a public link: the gradio share link, or a Cloudflare quick tunnel
+Installs what's missing (Blender, libraries, Poly Haven assets), then opens the render app (no API keys needed) and prints a public link: the gradio share link, or a Cloudflare quick tunnel
 (https://….trycloudflare.com, no account needed) when gradio's share server refuses the connection.
 """
 import logging, os, re, stat, subprocess, sys, threading, traceback, urllib.request
@@ -18,10 +17,6 @@ elif not os.path.isdir(os.path.join(REPO, 'assets', 'polyhaven', 'textures')):
                    stdout=subprocess.DEVNULL)
     print('Poly Haven assets ready.', flush=True)
 
-keys = {k: v for k, v in os.environ.items() if k.endswith('_API_KEY')}
-if keys:
-    with open(os.path.join(REPO, '.env'), 'w', encoding='utf-8') as f:
-        f.writelines('%s=%s\n' % kv for kv in keys.items())
 
 
 def cloudflare_tunnel(port):
