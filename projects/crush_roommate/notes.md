@@ -13,7 +13,7 @@ truth-or-dare warm-up, and short narration beats. ONE part (the user: "make the 
 - [x] parts: ONE part, part1 = 0–952.2 s (lines 0–376)
 - [x] part1 shots: 423 (s001–s423; s018 = rewind effect). 2026-11-29 review fixes (stills checked, not rendered): bowl/spoon/milk/mug grips, Leo-call + 'did not tell me' faces, door path + doorway staging, Rosie on the bed, lying arms, gaming-PC shot, restored "Private stuff? / Art! / Private art? / Normal art!" (s063–s066). Render folders from s063 on are positionally stale (4 shots inserted): re-render before cutting., re-timed with `retime_shots.py`; Mr. Flashlight = 27 shots after the party
 - [ ] stills (framing check) → full 360p half-fps draft → user review. **Not started: the user said don't render until asked.**
-- [ ] Colab render pack: stale (made before the rewind + bowl/spoon/milk fixes). Rebuild before the next Colab render. The library is pushed: this folder is the git repo qubydev/Finn (main, 2026-11-29), so Colab has everything.
+- [x] Colab render pack: `part1/render_pack.zip` (423 shots, 16:01, 120 MB, default Ultra-low 240p), built 2026-11-29 after all review fixes; library pushed (main afa1d31). The app renders any Start / End time range.
 - [ ] hand-off
 
 ## Parts
