@@ -243,6 +243,7 @@ Every character has 2D sprite faces:
 **Sets:**
 - `apartment` (+ building corridor, bathroom corner, parking lot + outside stairs) and `college` (café, classroom hallway, art classroom, party loft, night street) are reference quality.
 - `house`, `school`, `gym` and `street` are in the older simple style; give them a detail pass before heavy use.
+- `city`: toon city for aerial fly-overs (pastel blocks, clouds, clear morning; look `morning`). Generated, low detail on purpose.
 
 **Props:** 40+ in `props/props.blend` plus face accessories.
 

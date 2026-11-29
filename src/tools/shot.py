@@ -131,6 +131,7 @@ EXPR = {
     'closed':    dict(eye='closed', brow='normal', mouth='small'),
     'cat':       dict(eye='happy', brow='normal', mouth='cat'),
     'giggle':    dict(eye='squeeze', brow='raise', mouth='cat', fx=['blush']),     # holding in a laugh (lips pressed)
+    'determined': dict(eye='normal', brow='angry', mouth='smirk'),                # motivated: set brows, confident half-smile
     'cool':      dict(eye='half', browL='raise', browR='normal', mouth='smirk', fx=['sparkle']),
     'pout':      dict(eye='half', brow='sad', mouth='w'),
 }
@@ -226,6 +227,7 @@ POSES.update({
     'flail_b': {'upper_arm_fk.L': (-20, 0, -60), 'forearm_fk.L': (60, 0, 0), 'upper_arm_fk.R': (150, 0, -30), 'forearm_fk.R': (40, 0, 0)},
     'hold_hand': {'upper_arm_fk.L': (25, 0, -38), 'forearm_fk.L': (15, 0, 0), 'upper_arm_fk.R': (25, 0, 38), 'forearm_fk.R': (15, 0, 0)},
     'carry_box': {'upper_arm_fk.L': (45, 0, -8), 'forearm_fk.L': (60, 0, 15), 'upper_arm_fk.R': (45, 0, 8), 'forearm_fk.R': (60, 0, -15)},
+    'reach_down': {'upper_arm_fk.L': (22, 0, -6), 'forearm_fk.L': (12, 0, 0), 'upper_arm_fk.R': (22, 0, 6), 'forearm_fk.R': (12, 0, 0)},   # both hands down in front (kneeling; chibi arms can't reach the floor: frame the hands out)
     'pick_up': {'upper_arm_fk.R': (75, 0, 10), 'forearm_fk.R': (5, 0, 0), 'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0)},
     'hug_self': {'upper_arm_fk.L': (35, 0, -5), 'forearm_fk.L': (120, 0, 55), 'upper_arm_fk.R': (35, 0, 5), 'forearm_fk.R': (120, 0, -55)},
 })
@@ -237,6 +239,9 @@ POSES['two_cups'] = POSES['two_cups@blonde_boy']
 # party hug, solved on the two rigs 0.46 m apart (2026-11-29): his hands on the sides of her waist, hers on his shoulders by the neck
 POSES['hands_waist@blonde_boy'] = {'upper_arm_fk.L': (50, 0, -50), 'forearm_fk.L': (15, 0, 0), 'hand_fk.L': (0, 0, 0), 'upper_arm_fk.R': (55, 0, 55), 'forearm_fk.R': (5, 0, 0), 'hand_fk.R': (0, 0, 0)}
 POSES['arms_neck@girl_lead'] = {'upper_arm_fk.L': (75, 0, 40), 'forearm_fk.L': (40, 0, 20), 'hand_fk.L': (0, 0, 0), 'upper_arm_fk.R': (70, 0, 75), 'forearm_fk.R': (30, 0, 30), 'hand_fk.R': (0, 0, 0)}
+# take_hand: facing each other 0.54 m apart, his right hand meets her left in the middle (FK-solved, 0.017 m apart)
+POSES['take_hand'] = {'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0), 'upper_arm_fk.R': (35, 0, 50), 'forearm_fk.R': (5, 0, 10)}
+POSES['take_hand@girl_lead'] = {'upper_arm_fk.L': (35, 0, -65), 'forearm_fk.L': (0, 0, 10), 'upper_arm_fk.R': (0, 0, 30), 'forearm_fk.R': (8, 0, 0)}
 POSES['hold_pan@blonde_boy'] = {'upper_arm_fk.R': (35, 0, -5), 'forearm_fk.R': (100, 0, 40), 'hand_fk.R': (0, 0, 0), 'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0)}   # pan handle in the R fist, pan over the burner
 POSES['hands_face@blonde_boy'] = {'upper_arm_fk.L': (130, 0, -20), 'forearm_fk.L': (25, 0, 0), 'hand_fk.L': (0, 0, 0), 'upper_arm_fk.R': (135, 0, 25), 'forearm_fk.R': (15, 0, 10), 'hand_fk.R': (0, 0, 0)}   # both palms over the face (solved: on the face, not in it)
 POSES['hands_face'] = POSES['hands_face@blonde_boy']
@@ -455,7 +460,7 @@ def key_talk_head(rig, spk, cam_obj, look, quiet=()):
 
 # ---- camera ------------------------------------------------------------------------------------------
 cs = spec['cam']
-cd = bpy.data.cameras.new('ShotCam'); cd.lens = cs.get('lens', 35); cd.clip_start = 0.03
+cd = bpy.data.cameras.new('ShotCam'); cd.lens = cs.get('lens', 35); cd.clip_start = cs.get('clip_start', 0.03); cd.clip_end = cs.get('clip_end', 300)   # aerials: clip_start 1, clip_end 3000
 cam = bpy.data.objects.new('ShotCam', cd); sc.collection.objects.link(cam)
 sc.camera = cam
 
@@ -650,6 +655,12 @@ for it in spec.get('items', []):
                     o.keyframe_insert('rotation_euler', frame=max(1, fr(pt_)))
         if it.get('rot') and not it.get('spin') and not (it.get('path') and len(it['path'][0]) > 2):
             o.rotation_euler = Euler(tuple(math.radians(a_) for a_ in it['rot']))
+        if it.get('until') is not None:   # gone from t on (e.g. picked up: the hand's copy takes over)
+            fu = fr(it['until'])
+            for x in [o] + list(o.children_recursive):
+                for f_, on_ in ((max(1, fu - 1), True), (fu, False)):
+                    x.hide_render = not on_; x.hide_viewport = not on_
+                    x.keyframe_insert('hide_render', frame=f_); x.keyframe_insert('hide_viewport', frame=f_)
         if it.get('path') and it.get('linear') and o.animation_data and o.animation_data.action:   # straight between points: no ease-in / overshoot
             try:
                 fcs_ = o.animation_data.action.fcurves
@@ -842,8 +853,15 @@ for c in spec.get('chars', []):
     if c.get('speaks'):
         key_lipsync(rig, c['speaks'], expr_at)
         key_talk_head(rig, c['speaks'], cam, c.get('look'), [(mouth_on[j], mouth_on[j + 1] if j + 1 < len(mouth_on) else 10 ** 6) for j in range(0, len(mouth_on), 2)])
-    for side, item in c.get('hold', {}).items():
-        attach(rig, side, item)
+    for side, item in c.get('hold', {}).items():   # item: name, or {"prop": name, "at": t} (appears in the hand at t, e.g. picked up)
+        before = set(bpy.data.objects.keys())
+        attach(rig, side, item['prop'] if isinstance(item, dict) else item)
+        if isinstance(item, dict) and item.get('at') is not None:
+            fa = fr(item['at'])
+            for o in [bpy.data.objects[n] for n in set(bpy.data.objects.keys()) - before]:
+                for f_, on_ in ((max(1, fa - 1), False), (fa, True)):
+                    o.hide_render = not on_; o.hide_viewport = not on_
+                    o.keyframe_insert('hide_render', frame=f_); o.keyframe_insert('hide_viewport', frame=f_)
     for w in c.get('wear', []):       # {"prop": "PROP_Acc_Headphones", "off": t (slides down to the neck at t)}
         w = {'prop': w} if isinstance(w, str) else w
         hb = rig.pose.bones['head'].bone

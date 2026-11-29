@@ -651,7 +651,7 @@ And somehow, you've managed to waste every single one.
 
 Then you notice something on your pillow.
 
-A little gold hair clip.
+A little pink hair clip.
 
 Hers.
 
@@ -739,7 +739,7 @@ You're hugging a pillow.
 
 "Rosie?"
 
-You look around the bedroom. Her suitcase is gone. Even the little gold hair clip is missing.
+You look around the bedroom. Her suitcase is gone. Even the little pink hair clip is missing.
 
 You rush into the kitchen.
 

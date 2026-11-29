@@ -34,6 +34,10 @@ Round 1 (all done, re-drafted as `part1/edit/opening_draft_v2.mp4`):
 4. Camera movement like the reference → eased motion presets, punch zooms, rack focus ✔
 5. Narration text for the user's TTS → `narration_tts.txt` ✔ (dialogue via Fish)
 
+Round (2026-11-29, 17 items from the 16:01 Colab render, user times ~8.5 s behind): all fixed, checked with stills (no video render):
+storm lean-in heads 0.45 m apart · last night under one purple blanket (no arms out) · "Goodnight, Rosie" fades to black, morning fades up (camera no longer pulls into the ceiling = the white flash) · "Guess you're getting your apartment back" over Finn's shoulder · "She picks it up": kneels, rises hugging the book · "I wish she'd stay." readable close-up (caption above the tilted page) · sketchbook confrontation: Finn 0.7 m from Rosie (the over-shoulder camera went through her head = white flash) · no Leo when she walks out · pink clip (prop + TTS lines 326 / 373) · Finn looks at the clip in his hand · 'determined' face · no reach_up glitch (shrug) · hand-in-hand solved (take_hand) · hug: her hands on his shoulders, his on her waist, kiss from the side · pillow hug on his side, pillow upright in his arms · ending over a toon city (sets/city), bright clear morning, no return to the house.
+Render pack is stale (built before these fixes): rebuild + push the library before the next Colab render.
+
 ## Library additions this video needed
 - `sets/apartment` (new, reference quality)
 - Finn: sleep tee / duck print / pyjamas. Rosie: Finn's hoodie / barefoot

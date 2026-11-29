@@ -24,6 +24,7 @@ use('lib/propkit.py')
 ITEMS = [
     # motifs
     ('HairClip', hair_clip, {}),
+    ('HairClip_Pink', hair_clip, dict(mat='pink')),          # Rosie's clip (crush_roommate)
     ('ClipJar_Few', clip_jar, dict(n=8)),
     ('ClipJar_Full', clip_jar, dict(n=43)),
     ('AirVent', air_vent, {}),

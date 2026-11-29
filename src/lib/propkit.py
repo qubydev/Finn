@@ -10,13 +10,13 @@ def _r(seed):
     return (math.sin(seed * 12.9898 + 78.233) * 43758.5453) % 1.0
 
 # ---- motifs ---------------------------------------------------------------------------------
-def hair_clip(loc=(0, 0, 0), rz=0, parent=None, name='HairClip', lying=True):
-    """Ivy's gold double-bar clip (same shape as the one in her hair). lying = flat on a surface"""
+def hair_clip(loc=(0, 0, 0), rz=0, parent=None, name='HairClip', lying=True, mat='gold'):
+    """double-bar hair clip (same shape as the one in the girls' hair; gold = Ivy, pink = Rosie). lying = flat on a surface"""
     g = group(name, loc, rz, parent)
     z = 0.0108 if lying else 0
     for i, dy in enumerate((-0.0125, 0.0125)):
         pts = [(-0.033 + 0.066 * k / 7, dy, z + 0.004 * (1 - (2 * k / 7 - 1) ** 2)) for k in range(8)]
-        tube(name + '_bar%d' % i, pts, 0.0108, 'gold', parent=g, ol=0.0018, nu=12)
+        tube(name + '_bar%d' % i, pts, 0.0108, mat, parent=g, ol=0.0018, nu=12)
     return g
 
 def clip_jar(loc=(0, 0, 0), rz=0, parent=None, n=43, name='ClipJar'):
@@ -340,7 +340,7 @@ def sketch_page(loc=(0, 0, 0), rz=0, parent=None, name='SketchPage', img='window
         c.objects.unlink(pl)
     COL.objects.link(pl)
     if caption:
-        text(name + '_caption', caption, (0.152, -0.135, 0.0212), 0.022, mat='ink', rot=(0, 0, 0), parent=g)
+        text(name + '_caption', caption, (0.152, -0.135, 0.0275), 0.022, mat='ink', rot=(0, 0, 0), parent=g)   # above the tilted page (at 0.0212 'stay.' sank under it)
     return g
 
 # ---- kitchen / food ---------------------------------------------------------------------------

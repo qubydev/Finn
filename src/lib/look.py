@@ -140,6 +140,8 @@ PRESETS = {
     #            sun energy, sun colour, sun rot (deg), sky top, sky horizon, world strength, haze (0-1 mist mix), exposure
     'golden':    (12.0, '#FFB07A', (75, 0, -40), '#6F8FE8', '#FFC3A6', 0.60, 0.20, 0.45),
     'day_in':    (6.0, '#FFD3A0', (62, 0, -32), '#A9C8F0', '#FFE2C8', 0.70, 0.10, 0.0),
+    'sunrise':   (9.0, '#FFBE8F', (80, 0, 90), '#6E98E6', '#FFD3B8', 0.60, 0.08, 0.20),
+    'morning':   (14.0, '#FFEBD2', (58, 0, -37), '#4AA0F2', '#BFE0FA', 0.85, 0.02, 0.30),   # clear bright morning, sun 32 deg up toward -X -Y (behind the city cameras)   # low sun in +X (city set)
     'night_out': (0.8, '#8FA6FF', (55, 0, 30), '#0B1030', '#2A2F66', 0.30, 0.35, 0.5),
     'night_in':  (0.2, '#8FA6FF', (55, 0, 30), '#0B1030', '#1E2350', 0.20, 0.05, 0.7),
 }

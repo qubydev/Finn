@@ -1327,10 +1327,10 @@ shot(C(260), C(261), dict(on='rosie', frame='CU', az=-25, el=-8, lens=60, fstop=
 shot(C(261), C(262), dict(on='rosie', frame='CU', az=-25, el=-8, lens=65, fstop=1.6, focus='rosie', motion='push'), [mk(SRL2, expr='dreamy', look='finn')], **SN)
 shot(C(262), C(263), dict(on='finn', frame='CU', az=20, el=8, lens=65, fstop=1.6, focus='finn', motion='push'), [mk(SFL2, expr='dreamy', look='rosie')], **SN)
 # "You lean closer."
-shot(C(263), C(264), dict(SC2, lens=40, motion='push', amt=1.8), [mk(SFL2, expr='closed', look='rosie', keys=[[0.2, {'pos': [5.0, 2.02, 0.02], 'ease': 18}]]), mk(SRL2, expr='closed', look='finn')], dust=120, light='night', items=CANDLES)
+shot(C(263), C(264), dict(SC2, pos=[5.0, 3.55, 1.0], target=[5.0, 2.0, 0.7], lens=40, motion='push', amt=1.8), [mk(SFL2, expr='closed', look='rosie', keys=[[0.2, {'pos': [4.77, 2.02, 0.02], 'ease': 18}]]), mk(SRL2, expr='closed', look='finn')], dust=120, light='night', items=CANDLES)
 # "And just before your lips touch, her phone starts ringing."
 CALL = {'prop': 'PROP_Phone_Call_Landlord', 'pos': [5.45, 2.48, 0.39], 'rz': 180}
-shot(C(264), W(264, 6), dict(SC2, lens=45, motion='push', amt=1.0), [mk(SFL2, pos=[5.0, 2.02, 0.02], expr='closed', look='rosie'), mk(SRL2, expr='closed', look='finn')], items=CANDLES + [CALL], light='night')
+shot(C(264), W(264, 6), dict(SC2, pos=[5.0, 3.55, 1.0], target=[5.0, 2.0, 0.7], lens=45, motion='push', amt=1.0), [mk(SFL2, pos=[4.77, 2.02, 0.02], expr='closed', look='rosie'), mk(SRL2, expr='closed', look='finn')], items=CANDLES + [CALL], light='night')
 shot(W(264, 6), C(265), dict(pos=[5.45, 2.2, 0.75], target=[5.45, 2.48, 0.4], lens=40, fstop=1.8, motion='static', punch=[0.1, 1.2]), [], items=CANDLES + [dict(CALL, buzz=[0.0, 3.0])], light='night')
 # "She groans."  R "I swear, if that's Leo..."
 shot(C(265), C(267), dict(on='rosie', frame='MCU', az=-20, lens=45, fstop=1.8, focus='rosie', motion='static'), [mk(SRL, expr='annoyed', look=[5.45, 2.48, 0.4], speaks='R')], items=CANDLES + [dict(CALL, buzz=[0.0, 3.0])], light='night')
@@ -1342,7 +1342,7 @@ shot(C(269), C(271), dict(on='rosie', frame='MCU', az=-25, lens=45, fstop=1.8, f
 # "She hangs up and looks at you."
 shot(C(271), C(272), dict(SC2, motion='static'), [mk(SRL, pose='phone_look', hold={'R': 'PROP_Phone'}, expr='sad', look='finn'), mk(SFL, expr='sad', look='rosie')], **SN)
 # R "Guess you're getting your apartment back."
-shot(C(272), C(273), dict(on='rosie', frame='CU', az=-20, lens=55, fstop=1.6, focus='rosie', motion='push'), [mk(SRL, expr='smile', look='finn', speaks='R', pose='hands_lap')], **SN)
+shot(C(272), C(273), dict(pos=[4.75, 2.95, 1.05], target=[5.6, 2.0, 0.78], lens=38, fstop=1.8, focus='rosie', motion='push'), [mk(SRL, expr='smile', look='finn', speaks='R', pose='hands_lap'), mk(SFL, expr='sad', look='rosie')], **SN)
 # "You try to smile."
 shot(C(273), C(274), dict(on='finn', frame='CU', az=15, lens=55, fstop=1.6, focus='finn', motion='static'), [mk(SFL, expr='sad', look='rosie', keys=[[0.4, {'expr': 'smile'}]])], **SN)
 # F "Finally getting my hoodies back too."
@@ -1360,17 +1360,17 @@ LR = mk(ROS_HD, pos=[9.4, 3.3, LY], rz=0, rx=-90, pose='lie')
 LFC = dict(pos=[8.92, 3.95, 1.95], target=[8.92, 4.6, 0.8], lens=30, fstop=1.8, focus='finn')
 LRC = dict(pos=[9.4, 3.95, 1.95], target=[9.4, 4.6, 0.8], lens=30, fstop=1.8, focus='rosie')
 LTOP = dict(pos=[9.15, 3.15, 2.55], target=[9.15, 4.15, 0.6], lens=24, fstop=4.0)
-shot(C(277), C(278), dict(LTOP, motion='push', amt=1.2), [mk(LF, expr='closed', look=None), mk(LR, expr='sad', look=None)], **NI)
-shot(C(278), C(279), dict(LFC, motion='push'), [mk(LF, expr='sad', look=None), mk(LR, expr='sad', look=None)], **NI)
-shot(C(279), C(280), dict(LFC, lens=36, motion='push', amt=1.3), [mk(LF, expr='sad', look='rosie')], **NI)
+shot(C(277), C(278), dict(LTOP, motion='push', amt=1.2), [mk(LF, expr='closed', look=None), mk(LR, expr='sad', look=None)],drape=BLK, **NI)
+shot(C(278), C(279), dict(LFC, motion='push'), [mk(LF, expr='sad', look=None), mk(LR, expr='sad', look=None)],drape=BLK, **NI)
+shot(C(279), C(280), dict(LFC, lens=36, motion='push', amt=1.3), [mk(LF, expr='sad', look='rosie')],drape=BLK, **NI)
 # "Then Rosie reaches under the blanket and holds your hand."
-shot(C(280), C(281), dict(LTOP, pos=[9.15, 3.0, 2.0], target=[9.15, 3.7, 0.75], lens=35, motion='push'),
-     [mk(LF, expr='sad', look=None, keys=[[1.2, {'pose': 'reach_side', 'expr': 'surprised'}]]), mk(LR, expr='closed', look=None, keys=[[0.4, {'pose': 'reach_side'}]])], dust=50, **NI)
-LF2 = mk(LF, pose='reach_side'); LR2 = mk(LR, pose='reach_side')
+shot(C(280), C(281), dict(LTOP, pos=[9.15, 3.25, 2.15], target=[9.15, 4.35, 0.8], lens=28, motion='push'),   # their faces + the blanket (hands under it)
+     [mk(LF, expr='sad', look=None, keys=[[1.2, {'expr': 'surprised', 'look': 'rosie'}]]), mk(LR, expr='closed', look=None)], dust=50, drape=BLK, **NI)
+LF2 = mk(LF); LR2 = mk(LR)       # the hand-hold happens under the blanket (reaching arms poked out of it)
 # R "Goodnight, Finn."
-shot(C(281), C(282), dict(LRC, motion='push'), [mk(LR2, expr='smile', look='finn', speaks='R'), mk(LF2, expr='surprised', look='rosie')], **NI)
+shot(C(281), C(282), dict(LRC, motion='push'), [mk(LR2, expr='smile', look='finn', speaks='R'), mk(LF2, expr='surprised', look='rosie')],drape=BLK, **NI)
 # F "Goodnight, Rosie."
-shot(C(282), C(283), dict(LTOP, motion='pull', amt=1.5), [mk(LF2, expr='smile', look='rosie', speaks='F'), mk(LR2, expr='closed', look=None)], dust=40, **NI)
+shot(C(282), C(283), dict(LTOP, motion='push', amt=0.8), [mk(LF2, expr='smile', look='rosie', speaks='F'), mk(LR2, expr='closed', look=None)], dust=40, drape=BLK, fade_out=0.9, **NI)
 
 # =======================================================================================================
 # MOVING DAY + THE SKETCHBOOK  lines 398-453 (apartment, day)
@@ -1385,7 +1385,7 @@ MV = dict(items=BOXES, hide=DESK_HIDE)
 # "The next morning, Leo comes over to help move her things."
 shot(C(283), C(284), dict(pos=[7.6, 0.4, 1.7], target=[9.4, 2.4, 0.7], lens=22, fstop=3.5, focus='leo', motion='truck_r'),
      [mk(LEO, pos=[8.7, 2.4, 0], rz=0, pose='carry_box', expr='happy', look=None, walk=[[0.3, 2.4, [9.9, 1.6, 0]]]),
-      mk(ROS_J, pos=[8.2, 3.3, 0], rz=180, pose='carry_box', expr='sad', look=None)], **MV)
+      mk(ROS_J, pos=[8.2, 3.3, 0], rz=180, pose='carry_box', expr='sad', look=None)], fade_in=0.9, **MV)
 # "While Rosie is packing, he pulls you aside."
 shot(C(284), C(285), dict(on=['finn', 'leo'], frame='MS', az=0, lens=30, fstop=2.2, focus='leo', motion='push'),
      [mk(MFIN, expr='sad', look=None), mk(MLEO, pose='grab_arm', expr='deadpan', look='finn')], **MV)
@@ -1425,12 +1425,18 @@ RDOOR = [8.9, 1.2, 0]
 shot(C(297), C(298), dict(on='rosie', frame='MS', az=-20, lens=35, fstop=1.8, focus='rosie', motion='push', punch=[0.8, 1.12]),
      [mk(ROS_J, pos=RDOOR, rz=face(RDOOR, [9.9, 1.0]), pose='idle', expr='curious', look=[9.9, 1.0, 0.0]), mk(MLEO, rz=180, pose='carry_box', expr='shock', look='rosie')], items=[SKF], hide=DESK_HIDE + ['B_Sketchbook'])
 # "She picks it up."
-shot(C(298), C(299), dict(on='rosie', frame='MS', az=30, lens=35, fstop=2.0, focus='rosie', motion='static'),
-     [mk(ROS_J, pos=[9.55, 1.0, 0], rz=face([9.55, 1.0], [9.9, 1.0]), pose='pick_up', expr='curious', look=[9.9, 1.0, 0.0], keys=[[0.5, {'pose': 'hug_book'}]])], hide=DESK_HIDE + ['B_Sketchbook'])
+# she kneels, both hands go down (below the frame) to the book, she rises with it closed in her hands, hugging it
+KNZ = 0.29                                             # kneeling drops the body by the shin length (0.295, measured)
+PKP = [9.5, 1.0, 0]
+shot(C(298), C(299), dict(pos=[10.75, 1.7, 0.95], target=[9.5, 1.0, 0.8], lens=28, fstop=2.2, focus='rosie', motion='push', amt=0.6),   # frame bottom above her kneeling hands
+     [mk(ROS_J, pos=PKP, rz=face(PKP, [9.9, 1.0]), pose='idle', expr='curious', look=[9.9, 1.0, 0.0], hold={'L': {'prop': 'PROP_Sketchbook_Closed', 'at': 0.55}},
+         keys=[[0.12, {'legs': 'kneel', 'pos': [9.5, 1.0, -KNZ], 'pose': 'reach_down', 'ease': 8}], [0.55, {'pose': 'reach_down'}],
+               [0.95, {'legs': 'stand', 'pos': PKP, 'pose': 'hug_book', 'expr': 'surprised', 'ease': 10}]])],
+     items=[dict(SKF, until=0.55)], hide=DESK_HIDE + ['B_Sketchbook'])
 # the pages (top-down inserts on the desk)
 def page(t0, t1, prop, extra=None):
     shot(t0, t1, dict(pos=[10.2, 0.78, 1.32], target=[10.2, 0.42, 0.77], lens=36, fstop=2.0, motion='push', amt=1.2), [],
-         items=[{'prop': prop, 'pos': [10.2, 0.42, 0.765], 'rz': 180}], hide=DESK_HIDE + ['B_Sketchbook', 'B_Laptop', 'B_Stationery', 'B_Duck'], dust=40)
+         items=[{'prop': prop, 'pos': [10.2, 0.42, 0.765], 'rz': 180}], hide=DESK_HIDE + ['B_Sketchbook', 'B_Laptop', 'B_Stationery', 'B_Duck', 'B_PencilCase', 'B_Markers'], dust=40)
 page(C(299), C(300), 'PROP_Sketch_Window')
 RSK = mk(ROS_J, pos=[9.7, 1.1, 0], rz=face([9.7, 1.1], [10.2, 0.4]), pose='hug_book', hold={'L': 'PROP_Sketchbook_Closed'})
 shot(C(300), C(301), dict(on='rosie', frame='CU', az=-15, lens=55, fstop=1.6, focus='rosie', motion='push'), [mk(RSK, expr='surprised', look=[10.2, 0.4, 0.5])], hide=DESK_HIDE + ['B_Sketchbook'])
@@ -1440,10 +1446,11 @@ page(C(305), C(307), 'PROP_Sketch_Dance')
 shot(C(307), C(308), dict(on='rosie', frame='CU', az=10, lens=60, fstop=1.6, focus='rosie', motion='push', amt=1.4), [mk(RSK, expr='blush', look=[10.2, 0.4, 0.5])], hide=DESK_HIDE + ['B_Sketchbook'], dust=60)
 page(C(308), C(310), 'PROP_Sketch_Sleep')
 # "I wish she'd stay."  (close on the caption)
-shot(C(310), C(311), dict(pos=[10.33, 0.42, 1.0], target=[10.33, 0.30, 0.77], lens=50, fstop=1.6, motion='push', amt=1.6), [],
-     items=[{'prop': 'PROP_Sketch_Sleep', 'pos': [10.2, 0.42, 0.765], 'rz': 180}], hide=DESK_HIDE + ['B_Sketchbook', 'B_Laptop', 'B_Stationery', 'B_Duck'], dust=60)
-RQ = mk(ROS_J, pos=[9.75, 1.15, 0], rz=face([9.75, 1.15], MF), pose='hug_book', hold={'L': 'PROP_Sketchbook_Closed'})
-MF2 = mk(FINN, pos=MF, rz=face(MF, [9.75, 1.15]), pose='idle')
+shot(C(310), C(311), dict(pos=[9.97, 0.86, 1.1], target=[9.97, 0.56, 0.786], lens=40, fstop=2.8, motion='push', amt=0.8), [],
+     items=[{'prop': 'PROP_Sketch_Sleep', 'pos': [10.2, 0.42, 0.765], 'rz': 180}], hide=DESK_HIDE + ['B_Sketchbook', 'B_Laptop', 'B_Stationery', 'B_Duck', 'B_PencilCase', 'B_Markers'], dust=60)
+RQ = mk(ROS_J, pos=[9.75, 1.15, 0], rz=face([9.75, 1.15], [9.3, 1.7]), pose='hug_book', hold={'L': 'PROP_Sketchbook_Closed'})
+MFQ = [9.3, 1.7, 0]
+MF2 = mk(FINN, pos=MFQ, rz=face(MFQ, [9.75, 1.15]), pose='idle')
 HS = dict(hide=DESK_HIDE + ['B_Sketchbook'])
 # "She looks up at you."  R "Finn... how long?"
 shot(C(311), C(312), dict(on='rosie', frame='CU', az=-20, lens=55, fstop=1.6, focus='rosie', motion='push'), [mk(RQ, expr='surprised', look=[10.2, 0.4, 0.5], keys=[[0.4, {'look': 'finn', 'expr': 'neutral'}]]), mk(MF2, expr='stunned', look='rosie')], **HS)
@@ -1460,7 +1467,7 @@ shot(C(316), C(317), dict(on='rosie', frame='CU', az=-5, lens=65, fstop=1.6, foc
 shot(C(317), C(318), dict(pos=[10.6, 2.4, 1.5], target=[8.6, 1.0, 1.0], lens=26, fstop=2.8, focus='rosie', motion='static'),
      [mk(RQ, expr='blank', look=None, keys=[[W(317, 5) - C(317), {'pose': 'pick_up'}], [W(317, 10) - C(317), {'pose': 'idle'}]], hold={},
          walk=[[W(317, 10) - C(317), C(318) - C(317), [7.4, 1.05, 0]]]),
-      mk(MF2, expr='stunned', look='rosie'), mk(MLEO, rz=200, pose='carry_box', expr='shock', look='rosie')],
+      mk(MF2, expr='stunned', look='rosie')],
      items=[{'prop': 'PROP_Sketchbook_Closed', 'pos': [10.0, 0.5, 0.765], 'rz': 10}], hide=DESK_HIDE + ['B_Sketchbook'])
 # F "I think I'm gonna throw up."
 shot(C(318), C(319), dict(on='finn', frame='CU', az=15, lens=55, fstop=1.6, focus='finn', motion='push'), [mk(MFIN, expr='disgust', look='leo', speaks='F', pose='hand_chest')], **HS)
@@ -1478,16 +1485,17 @@ shot(C(323), C(324), dict(on='finn', frame='MS', az=10, el=10, lens=32, fstop=2.
 shot(C(324), C(325), dict(on='finn', frame='MCU', az=-10, lens=45, fstop=1.8, focus='finn', motion='push', amt=1.3),
      [mk(FINN, pos=[9.35, 3.15, 0.60], rz=0, legs='sit', pose='facepalm', expr='cry', look=None)], dust=40, **HS)
 # "Then you notice something on your pillow."
-CLIP = {'prop': 'PROP_HairClip', 'pos': [9.75, 4.45, 0.66], 'rz': 30}
+CLIP = {'prop': 'PROP_HairClip_Pink', 'pos': [9.75, 4.45, 0.66], 'rz': 30}
 shot(C(325), C(326), dict(on='finn', frame='MCU', az=20, lens=45, fstop=1.8, focus='finn', motion='static'),
      [mk(FINN, pos=[9.35, 3.15, 0.60], rz=0, legs='sit', pose='hands_lap', expr='sad', look=None, keys=[[0.6, {'look': [9.75, 4.45, 0.66], 'expr': 'surprised'}]])], items=[CLIP], **HS)
 # "A little gold hair clip."  "Hers."
 shot(C(326), C(328), dict(pos=[9.75, 4.05, 0.95], target=[9.75, 4.45, 0.66], lens=45, fstop=1.6, motion='push', amt=1.6), [], items=[CLIP], dust=60, **HS)
 # "You pick it up, stare at it for a second, and suddenly decide you're done being an idiot."
+CLIPH = [9.6, 3.85, 0.95]       # the clip in his right hand (phone_look hand, measured)
 shot(C(328), W(328, 10), dict(on='finn', frame='MCU', az=-20, lens=45, fstop=1.8, focus='finn', motion='push'),
-     [mk(FINN, pos=[9.4, 3.6, 0], rz=180, pose='phone_look', hold={'R': 'PROP_HairClip'}, expr='sad', look=[9.4, 3.9, 1.0], keys=[[1.2, {'expr': 'thinking'}]])], **HS)
+     [mk(FINN, pos=[9.4, 3.6, 0], rz=180, pose='phone_look', hold={'R': 'PROP_HairClip_Pink'}, expr='sad', look=CLIPH, keys=[[1.2, {'expr': 'thinking'}]])], **HS)
 shot(W(328, 10), C(329), dict(on='finn', frame='CU', az=10, el=-10, lens=50, fstop=1.6, focus='finn', motion='static', punch=[0.5, 1.25]),
-     [mk(FINN, pos=[9.4, 3.6, 0], rz=180, pose='phone_look', hold={'R': 'PROP_HairClip'}, expr='thinking', look=[9.4, 3.9, 1.0], keys=[[0.5, {'expr': 'grit', 'look': 'cam', 'pose': 'idle'}]])], **HS)
+     [mk(FINN, pos=[9.4, 3.6, 0], rz=180, pose='phone_look', hold={'R': 'PROP_HairClip_Pink'}, expr='thinking', look=CLIPH, keys=[[0.6, {'expr': 'determined', 'look': [9.4, 5.0, 1.15], 'pose': 'hand_chest'}]])], **HS)
 
 # =======================================================================================================
 # THE PARKING LOT  lines 454-495 (apartment set, outside, day)
@@ -1542,7 +1550,7 @@ shot(C(346), C(347), RCU, [pr('laugh', True, pose='facepalm')], **PL)           
 shot(C(347), C(348), FCC, [pf(0, 0, 'surprised', True)], **PL)                                           # "What?"
 shot(C(348), W(348, 6), RCU, [pr('smile', True, pose='shrug'), pf(0, 0, 'surprised')], **PL)             # "I didn't need a fake boyfriend."
 shot(W(348, 6), C(349), RCC, [pr('tease', True)], **PL)                                                   # "I wanted an excuse to take you to that party."
-shot(C(349), C(350), RCU, [pr('smirk', True, keys=[[1.8, {'pose': 'reach_up', 'expr': 'wink'}]])], **PL)  # "And the coffee mugs? I can reach them."
+shot(C(349), C(350), RCU, [pr('smirk', True, keys=[[1.8, {'pose': 'shrug', 'expr': 'wink'}]])], **PL)  # "And the coffee mugs? I can reach them."
 shot(C(350), C(351), dict(FCC, motion='static', punch=[0.05, 1.3], shake=4), [pf(0, 0, 'shock', True, pose='hands_up')], **PL)   # "WAIT, WHAT?"
 shot(C(351), C(352), RCU, [pr('tease', True), pf(0, 0, 'shock')], **PL)                                   # "And when I asked if you'd ever been in love..."
 # "Everything suddenly makes sense."  "Every little moment."  "Every stupid excuse."  "Every time she got a little too close."
@@ -1554,26 +1562,30 @@ shot(C(356), C(357), RCC, [pr('tease', True)], **PL)
 # "You both start laughing."
 shot(C(357), C(358), TWO2, [pr('laugh'), pf(0, 0, 'laugh')], dust=80)
 # "Then you take her hand."
-shot(C(358), C(359), dict(pos=[30.1, 6.0, 0.95], target=[29.42, 6.05, 0.78], lens=40, fstop=1.6, motion='push'), [pr('happy', pose='hold_hand'), pf(0, 0, 'smile', pose='hold_hand')], **PL)
+FH = [29.44, 6.14, 0]                                  # one step in: 0.54 m from her, hands meet halfway at z 0.68 (take_hand, solved)
+shot(C(358), C(359), dict(pos=[30.55, 5.9, 1.0], target=[29.37, 5.88, 0.66], lens=36, fstop=1.8, focus='finn', motion='push'),
+     [pr('happy', keys=[[0.75, {'pose': 'take_hand'}]]), pf(0, 0, 'smile', keys=[[0.35, {'pos': FH, 'ease': 12}], [0.75, {'pose': 'take_hand'}]])], **PL)
+PFN = mk(FINN, pos=FH, rz=face(FH, RC), pose='idle')
 # F "So... can I take you on an actual date?"
-shot(C(359), C(360), FCU, [pf(0, 0, 'blush', True, pose='hold_hand'), pr('happy', pose='hold_hand')], **PL)
+shot(C(359), C(360), FCU, [pf(0, 0, 'blush', True, pose='take_hand'), pr('happy', pose='take_hand')], **PL)
 # "She steps closer."
-KR = [29.42, 5.85, 0]
+KR = [29.43, 5.68, 0]                                  # she steps closer: 0.46 m (party hug spacing, hands solved for it)
 PRK = mk(PRS, pos=KR)
 # R "Only if you do something first."
-shot(C(360), C(361), RCC, [mk(PRK, expr='tease', look='finn', speaks='R', pose='hold_hand')], **PL)
+shot(C(360), C(361), RCC, [mk(PRK, expr='tease', look='finn', speaks='R', pose='take_hand')], **PL)
 # F "What?"
-shot(C(361), C(362), FCC, [pf(0, 0, 'surprised', True, pose='hold_hand')], **PL)
+shot(C(361), C(362), FCC, [pf(0, 0, 'surprised', True, pose='idle')], **PL)
 # "She wraps her arms around your neck."
-shot(C(362), C(363), TWO2, [mk(PRK, expr='smile', look='finn', pose='hold_hand', keys=[[0.3, {'pose': 'arms_neck'}]]), pf(0, 0, 'blush', keys=[[0.6, {'pose': 'hands_waist'}]])], dust=100)
+shot(C(362), C(363), dict(pos=[30.75, 5.4, 1.15], target=[29.43, 5.97, 0.92], lens=34, fstop=2.0, focus='rosie', motion='push'),
+     [mk(PRK, expr='smile', look='finn', pose='idle', keys=[[0.3, {'pose': 'arms_neck', 'tilt': 18}]]), pf(0, 0, 'blush', keys=[[0.6, {'pose': 'hands_waist', 'tilt': 18}]])], dust=100)
 # R "Something you've been too scared to do for three weeks."
-shot(C(363), C(364), dict(RCC, az=-30, amt=1.5), [mk(PRK, expr='tease', look='finn', speaks='R', pose='arms_neck'), pf(0, 0, 'blush', pose='hands_waist')], dust=100)
+shot(C(363), C(364), dict(RCC, az=-30, amt=1.5), [mk(PRK, expr='tease', look='finn', speaks='R', pose='arms_neck', tilt=18), pf(0, 0, 'blush', pose='hands_waist', tilt=18)], dust=100)
 # "You smile, pull her closer, and finally kiss her."
-KF = [29.43, 6.2, 0]
-shot(C(364), W(364, 4), dict(on=['finn', 'rosie'], frame='MCU', az=90, lens=40, fstop=1.6, focus='rosie', motion='push', amt=1.5),
-     [pf(0, 0, 'smile', pose='hands_waist', keys=[[0.4, {'pos': KF, 'ease': 12, 'expr': 'closed'}]]), mk(PRK, expr='closed', look='finn', pose='arms_neck')], dust=130)
-shot(W(364, 4), C(365), dict(on=['finn', 'rosie'], frame='MLS', az=80, lens=30, fstop=2.2, focus='rosie', motion=['pull', 'crane_up'], amt=2.0),
-     [pf(0, 0, 'closed', pos=KF, pose='hands_waist'), mk(PRK, expr='closed', look='finn', pose='arms_neck')], dust=150)
+KF = [29.44, 6.10, 0]                                  # 0.42 m: faces meet, heads (0.41) tilted apart
+shot(C(364), W(364, 4), dict(pos=[30.6, 5.9, 1.25], target=[29.43, 5.9, 1.12], lens=38, fstop=1.6, focus='rosie', motion='push', amt=1.3),
+     [pf(0, 0, 'smile', pose='hands_waist', tilt=18, keys=[[0.4, {'pos': KF, 'ease': 12, 'expr': 'closed'}]]), mk(PRK, expr='closed', look='finn', pose='arms_neck', tilt=18)], dust=130)
+shot(W(364, 4), C(365), dict(pos=[31.3, 5.75, 1.15], target=[29.43, 5.95, 0.85], lens=32, fstop=2.2, focus='rosie', motion=['pull', 'crane_up'], amt=1.5),
+     [pf(0, 0, 'closed', pos=KF, pose='hands_waist', tilt=18), mk(PRK, expr='closed', look='finn', pose='arms_neck', tilt=18)], dust=150)
 
 # =======================================================================================================
 # IT WAS ALL A DREAM  lines 496-515 (apartment, early morning)
@@ -1582,15 +1594,15 @@ ALARM = dict(pos=[10.15, 4.3, 0.8], target=[10.4, 4.78, 0.68], lens=45, fstop=1.
 shot(C(365), C(366), dict(ALARM, motion='static', shake=8, punch=[0.02, 1.2]), [])
 shot(C(366), C(367), dict(ALARM, lens=55, motion='static', shake=8, punch=[0.02, 1.2]), [])
 shot(C(367), C(368), dict(ALARM, lens=70, motion='static', shake=8, punch=[0.02, 1.2]), [])
-DF_ = mk(FINN_N, pos=[9.15, 3.3, LY], rz=0, rx=-90, pose='hug_self')
-DPIL = {'prop': 'PROP_Pillow', 'pos': [9.15, 4.25, 0.95], 'rot': [70, 0, 0], 'scale': 0.8}
-DHC = dict(pos=[9.17, 3.95, 1.95], target=[9.17, 4.6, 0.8], lens=30, fstop=1.8, focus='finn')
+DF_ = mk(FSP, expr='closed')                          # on his side (same as the flashlight night), arms around the pillow
+DPIL = {'prop': 'PROP_Pillow', 'pos': [9.10, 4.02, 0.75], 'rot': [90, 0, 90], 'scale': 0.8}   # upright against his chest, length along his body
+DHC = dict(CAM_FS)                                     # over the pillow, at his face
 # "You open your eyes."
 shot(C(368), C(369), dict(DHC, motion='static'), [mk(DF_, expr='closed', look=None, keys=[[0.3, {'expr': 'sleepy'}]])], items=[DPIL])
 # "You're hugging a pillow."
-shot(C(369), C(370), dict(pos=[9.15, 3.1, 2.55], target=[9.15, 4.1, 0.6], lens=24, fstop=4.0, motion='pull'), [mk(DF_, expr='dreamy', look=None, keys=[[0.6, {'expr': 'surprised'}]])], items=[DPIL])
+shot(C(369), C(370), dict(pos=[9.05, 3.2, 2.45], target=[9.05, 4.05, 0.6], lens=24, fstop=4.0, motion='push', amt=0.8), [mk(DF_, expr='dreamy', look=None, keys=[[0.6, {'expr': 'surprised'}]])], items=[DPIL])
 # F "Rosie?"
-shot(C(370), C(371), dict(DHC, motion='push'), [mk(DF_, expr='curious', look=[9.8, 4.5, 0.8], speaks='F')], items=[DPIL])
+shot(C(370), C(371), dict(DHC, motion='push'), [mk(DF_, expr='curious', look=None, speaks='F')], items=[DPIL])
 # "You look around the bedroom."
 DSIT = mk(FINN_N, pos=[9.35, 3.15, 0.60], rz=0, legs='sit', pose='hands_lap')
 shot(C(371), C(372), dict(pos=[7.6, 0.4, 1.7], target=[9.4, 2.6, 0.8], lens=22, fstop=3.5, focus='finn', motion='truck_r'), [mk(DSIT, expr='curious', look=[8.0, 2.6, 1.0], keys=[[0.6, {'look': [10.6, 2.0, 1.0]}]])])
@@ -1611,13 +1623,16 @@ shot(C(377), C(378), dict(on='finn', frame='CU', az=-5, lens=60, fstop=1.6, focu
      [mk(FINN_N, pos=[3.4, 2.2, 0], rz=face([3.4, 2.2], [2.0, 2.85]), pose='idle', expr='sad', look=None)], hide=['K_CerealBowl', 'K_CerealBox', 'K_Milk'], dust=40)
 # "You walk back into your bedroom, sit on the edge of your bed, and let out a quiet sigh."
 shot(C(378), C(379), dict(on='finn', frame='MS', az=15, el=8, lens=32, fstop=2.2, focus='finn', motion='push'), [mk(DSIT, expr='sad', look=None, keys=[[2.6, {'expr': 'closed'}]])])
+# ---- the rest is told over the city at sunrise (the user: no going back to the house) ----------------------
+# toon city set (sets/city: pastel blocks, low sun in +X); slow aerial fly-overs, the camera moves `move` metres per shot
+AER = dict(fstop=0, clip_start=1.0, clip_end=3000, motion='static')
 # "Outside, the sun rises over the city, and another ordinary morning begins."
-shot(C(379), C(380), dict(pos=[10.35, 3.5, 1.45], target=[10.35, 5.6, 1.9], lens=28, fstop=4.0, motion='crane_up', amt=1.5), [], dust=90)
+shot(C(379), C(380), dict(AER, pos=[-210, -70, 70], target=[60, 10, 20], lens=26, move=[45, 12, -6]), [], set='city')
 # "But for you, there was an entire little life that ended before breakfast."
-shot(C(380), C(381), dict(on='finn', frame='MCU', az=-15, el=6, lens=45, fstop=1.8, focus='finn', motion='push', amt=1.2), [mk(DSIT, expr='sad', look=[10.35, 5.0, 1.6], keys=[[2.5, {'expr': 'smile'}]])], dust=70)
+shot(C(380), C(381), dict(AER, pos=[-40, -170, 95], target=[20, -10, 0], lens=30, move=[40, 0, 0]), [], set='city')
 # "Have you ever had a dream so beautiful that you wished you never woke up?"  "Tell me about it in the comments."
-shot(C(381), C(382), dict(on='finn', frame='MS', az=0, el=4, lens=35, fstop=2.0, focus='finn', motion='push'), [mk(DSIT, expr='smile', look='cam')], dust=70)
-shot(C(382), C(383), dict(pos=[7.6, 0.4, 1.8], target=[9.4, 2.8, 0.8], lens=22, fstop=3.5, focus='finn', motion='pull', amt=1.5), [mk(DSIT, expr='smile', look='cam', pose='small_wave')], dust=70)
+shot(C(381), C(382), dict(AER, pos=[120, -110, 45], target=[-30, 30, 25], lens=28, move=[-25, 20, 4]), [], set='city')
+shot(C(382), C(383), dict(AER, pos=[-150, 60, 80], target=[120, -20, 30], lens=24, move=[-15, 5, 25]), [], set='city')
 
 # every shot with Rosie lying on the couch gets the cushion under her shoulders
 # (no head pillow: the user wants her just lying on the couch)

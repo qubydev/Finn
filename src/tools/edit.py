@@ -7,6 +7,7 @@ A shot with no finished render yet is filled with its preview / still (or black)
 Edit-only effects (shot.py renders nothing for these):
   {'fx': 'rewind', 'rewind': [ta, tb]}  plays the part's footage from tb back to ta, speeding up, black & white, VHS look
   {'fade_in': sec}                       the shot fades up from black
+  {'fade_out': sec}                      the shot's last seconds fade down to black
 Output: <episode>/edit/<name>.mp4
 """
 import json, os, sys, subprocess, shutil, re
@@ -184,6 +185,8 @@ for s in shots:
         t = s['t0'] + i / FPS
         if s.get('fade_in') and i / FPS < s['fade_in']:
             img = ImageEnhance.Brightness(img).enhance((i / FPS / s['fade_in']) ** 1.5)
+        if s.get('fade_out') and (nf - 1 - i) / FPS < s['fade_out']:
+            img = ImageEnhance.Brightness(img).enhance(max(0.0, (nf - 1 - i) / FPS / s['fade_out']) ** 1.5)
         img = burn(img, sub_at(t))
         img.save(os.path.join(tmp, '%05d.jpg' % n), quality=93)
         n += 1

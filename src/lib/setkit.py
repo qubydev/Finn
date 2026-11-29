@@ -342,7 +342,7 @@ def cam(name, loc, target, lens=32, parent=None):
 
 def save():
     if LOOK == 'cinematic':
-        apply_look(SET_LOOK)
+        apply_look(SET_LOOK, **globals().get('SET_LOOK_KW', {}))
         scene.render.resolution_x = 1920; scene.render.resolution_y = 1080; scene.render.fps = 24
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=OUT)
