@@ -24,32 +24,26 @@ This folder is a **workspace for making many animated videos** with the same rec
 | 2–4 alt | *Voice-over recorded by the user* (only if the user records) | User + AI | `"voiceover": "full"`, the user's file in `audio/voiceover.*`. Then `.venv/bin/python src/tools/transcribe.py <name>` → `python3 src/tools/align.py <name>`. Fish Audio is retired: all generated speech is ElevenLabs. | same |
 | 4b | **Sound effects** | AI | A paragraph `[SFX: name]` in `script.md` (one tag per line for repeats) plays `assets/sfx/<name>.wav` there instead of being read aloud (e.g. the alarm `[SFX: alarm_beep]` ×3). Make / add sounds with `python3 src/tools/make_sfx.py`. No subtitles, no lip-sync; shots can cut on it like any line. | in `vo.wav` + timeline (speaker `SFX`) |
 | 5 | **Cut into parts** | AI | One part per chunk the user gives: put a line `# Part N` before each new chunk in `script.md`, then `python3 src/tools/parts.py <name>` cuts exactly there. Never split a chunk the user gave. (No markers = one single part; about-4-minute parts only with `--auto` when the user asks.) | `parts.json`, `part1/`, `part2/` … |
-| 1 | **Script** | AI writes, user approves | `projects/<name>/script.md` + `cast.json` (who says each quote; voice ids), then `python src/tools/prepare_script.py <name>` | checks the quote count |
-| 2–4 | **Voice-over (default: ElevenLabs, AI does it)** | AI | `cast.json` `"voiceover": "generated"` + `"tts": {"voices": {"N": narrator, "F": .., "R": ..}}`, then `python src/tools/voice.py <name>`. Narration per paragraph + each quote in its character's voice; the API's character timestamps give exact word times, so **no Whisper step**. Cached in `audio/tts/` (only changed lines are regenerated). Narrator voice: `a9ctrj1bOJsjnKNK157G` (the user's choice). | `audio/vo.wav`, `audio/timeline.json`, `audio/lines/*.wav` |
-| 2–4 alt | *Voice-over recorded by the user* | User + AI | `"voiceover": "narration"` (user records narration only → `audio/voiceover.*`; dialogue via Fish in align.py) or `"full"`. Then `.venv/Scripts/python src/tools/transcribe.py <name>` → `python src/tools/align.py <name>` | same |
-| 5 | **Cut into parts** | AI | `python src/tools/parts.py <name>` (about 4 min each, cut at scene changes / paragraph ends / pauses, never mid-exchange) | `parts.json`, `part1/`, `part2/` … |
 | 6 | **Shots** (per part) | AI | Write `partN/shots.py`, tying every cut to **script lines / words** (`C(line)`, `W(line, word)`), never to raw seconds, so shots follow any new audio. Run it, then check framing with stills. | `partN/shots.json`, `renders/<shot>_still.png` |
-| 7 | **360p draft** | AI | `python src/tools/render_queue.py <name>/partN --draft`, then `python src/tools/edit.py <name>/partN --draft --out draft` | `partN/edit/draft.mp4` |
+| 7 | **360p draft** | AI | `src/tools/render_queue.sh <name>/partN --draft`, then `python3 src/tools/edit.py <name>/partN --draft --out draft` | `partN/edit/draft.mp4` |
 | 8 | **Review** | **User** | Watches the draft and lists fixes | fix list in `notes.md` |
 | 9 | **Fix** | AI | Changes the library or `shots.py`, re-renders only the affected shots, re-cuts the draft. Logs anything learned in `docs/learnings.md`. | new `draft.mp4` |
 | 10 | **Next part** | | Repeat steps 6–9 for each part | |
 | 11 | **Hand-off** | AI → user | `python3 src/tools/export_part.py <name>/partN` writes render-ready 1080p `.blend` files and `render_final.sh` | `partN/blend/*.blend`, `partN/render_final.sh` |
 | 11b | **Render on Colab** (instead of this Mac) | AI → user | `python3 src/tools/make_render_pack.py <name>/partN --quality draft` → `partN/render_pack.zip`; the user uploads it in the Colab app of the repo `qubydev/Finn`. The repo must have this workspace's library first: see `docs/render_pack.md`. | `partN/render_pack.zip` |
 | 12 | **Final render** | **User** | `zsh projects/<name>/partN/render_final.sh` renders 1080p, then cuts `edit/final.mp4` with voice-over and subtitles | `partN/edit/final.mp4` |
-| 11 | **Hand-off** | AI → user | `python src/tools/export_part.py <name>/partN` writes render-ready 1080p `.blend` files and `render_final.py` | `partN/blend/*.blend`, `partN/render_final.py` |
-| 12 | **Final render** | **User** | `python projects/<name>/partN/render_final.py` renders 1080p, then cuts `edit/final.mp4` with voice-over and subtitles | `partN/edit/final.mp4` |
 
 **If the script or a voice changes:** re-run `voice.py` (or `transcribe.py` → `align.py` for a recorded voice-over) → `parts.py`, then each part's `shots.py`. Shots re-time automatically because they reference lines and words.
 
-**Drafts are half frame rate.** `render_queue.py --draft` renders every other frame at 640×360 (frame_step 2), and `edit.py --draft` holds each frame twice: same length and timing, 12 fps look, half the render time. Final renders always use all 24 fps frames. Keep this for every preview.
+**Drafts are half frame rate.** `render_queue.sh --draft` renders every other frame at 640×360 (frame_step 2), and `edit.py --draft` holds each frame twice: same length and timing, 12 fps look, half the render time. Final renders always use all 24 fps frames. Keep this for every preview.
 
 **Watching progress live.** Rendering, editing and exporting all update `progress.txt`. Transcribing writes `projects/<name>/transcribe_progress.txt`.
 ```
-python src/tools/watch.py <name>/<partN>
+watch -n 2 cat ~/Documents/YT/Finn/video1/projects/<name>/<partN>/renders/progress.txt
 ```
-(Refreshes every 2 s, Ctrl+C to stop; also takes any progress file path.) `renders/progress_log.txt` lists the finished shots.
+`renders/progress_log.txt` lists the finished shots. If `watch` is missing: `brew install watch`.
 
-**Machine:** the workspace now runs on a Windows 11 laptop (RTX 3050 Laptop, 4 GB VRAM, Blender 5.3) — every tool is Python and works on Windows and macOS (`src/tools/sysutil.py` finds Blender, sets low priority, picks ffmpeg encoders). Old zsh scripts are in `archive/mac_shell/`. Times below were measured on the earlier Mac (M3, 8 GB); on Windows a single draft still takes about 50 s including set loading.
+**Speed on this Mac** (M3, 8 GB):
 
 | Job | Time |
 |---|---|
@@ -67,7 +61,7 @@ Run only one render at a time.
 ```
 video1/                          (workspace root; the name is historical)
 ├── GUIDE.md  CLAUDE.md          ← start here / rules for AI assistants
-├── build.py                     ← rebuild library .blend files (auto-discovers new characters and sets)
+├── build.sh                     ← rebuild library .blend files (auto-discovers new characters and sets)
 ├── .env  .venv/                 ← secrets (private) / Python env with faster-whisper (re-creatable)
 │
 ├── projects/                    ── ONE FOLDER PER VIDEO ──
@@ -84,7 +78,7 @@ video1/                          (workspace root; the name is historical)
 │           ├── renders/         ← <shot>_draft/ (360p), <shot>/ (1080p), *_still.png, logs, progress.txt
 │           ├── edit/            ← draft.mp4 (review), final.mp4 (after the user's render)
 │           ├── blend/           ← render-ready 1080p .blend per shot (hand-off)
-│           └── render_final.py  ← the user runs this for the final render + cut
+│           └── render_final.sh  ← the user runs this for the final render + cut
 │
 ├── characters/<name>/           ── SHARED LIBRARY (generated outputs) ──
 ├── sets/<name>/                 ← <name>.blend + preview_sheet.jpg
@@ -137,30 +131,26 @@ video1/                          (workspace root; the name is historical)
 | `retime_shots.py <p>/partN <old timeline.json>` | After cutting / adding script lines: maps old lines to new ones by text, re-times every `C()` / `W()` in shots.py and deletes the shots whose lines were cut. Copy `audio/timeline.json` aside before running `voice.py`. |
 | `stills.sh <p>/partN [shots]` | One draft still per shot + `renders/stills_sheet.jpg` for the framing check. |
 | `transcribe.py <p>` | Local Whisper (faster-whisper, `small.en`; `--model medium.en` for more accuracy). Run with `.venv/bin/python`. |
-| `stills.py <p>/partN [shots]` | One draft still per shot + `renders/stills_sheet.jpg` for the framing check. |
-| `make_render_pack.py <p>/partN` | Zips one part's render job (`render.json`: project, part, quality, shot specs) + the project's audio for the Colab app. |
 | `colab_setup.py` | Sets up a fresh Google Colab / Linux GPU machine from a clone of the repo: Blender 5.3, headless EGL, gradio, Poly Haven assets, GPU test. |
 | `colab_app.py` | Gradio render app (started by `colab.py`): upload a render pack, Start → progress, ETA, log, then the cut video to watch and download. Skips finished shots, so it resumes. |
-| `watch.py <p>/partN` | Live view of `renders/progress.txt` (replaces `watch -n 2 cat`). |
 | `sysutil.py` | Shared helpers: Blender path (`BLENDER` env var overrides), low-priority subprocesses, ffmpeg encoder choice per OS. |
-| `transcribe.py <p>` | Local Whisper (faster-whisper, `small.en`; `--model medium.en` for more accuracy). Run with `.venv/Scripts/python`. |
 | `align.py <p>` | Script ↔ transcript alignment → `timeline.json` + per-line clips for lip-sync. Prints the match rate and stretches to check. |
 | `parts.py <p>` | One part per `# Part N` chunk of `script.md` (the user's chunks); creates the `partN/` folders. Without markers the whole script is one part; `--auto` (only if the user asks) splits into about-4-minute parts. |
 | `shot.py -- <p>/partN <shot> [--draft\|--preview] [--still] [--save]` | Builds and renders one shot. Lip-sync, blinks, breathing, nods, depth of field, dust and a face key light are automatic. `--save` writes a render-ready 1080p `.blend`. The field reference is at the top of the file; the `EXPR` and `POSES` tables are there too. |
-| `render_queue.py <p>/partN [--draft] [--res WxH] [--seconds N] [shots…]` | Renders shots one at a time at low priority, with live `progress.txt`. `--res 256x144` renders any size into its own folders (other renders are kept); `--seconds 10` only the shots in the first N seconds. Prints the matching `edit.py` command at the end. |
-| `edit.py <p>/partN [--draft] [--res WxH] [--seconds N] [--from s001 --to s020] [--out name]` | Cut + voice-over + burned-in subtitles → `edit/<name>.mp4`. |
-| `export_part.py <p>/partN` | Hand-off: `blend/*.blend` + `render_final.py` for the user. |
+| `render_queue.sh <p>/partN [--draft] [shots…]` | Renders shots one at a time at low priority, with live `progress.txt`. |
+| `edit.py <p>/partN [--draft] [--from s001 --to s020] [--out name]` | Cut + voice-over + burned-in subtitles → `edit/<name>.mp4`. |
+| `export_part.py <p>/partN` | Hand-off: `blend/*.blend` + `render_final.sh` for the user. |
 | `fetch_polyhaven.py` | Downloads the CC0 models / textures / HDRIs listed in it. |
 | `tts.py <p>` | *Retired* (Fish Audio). Don't use: voice.py (ElevenLabs) makes every voice. |
 | `render_set.py`, `contact_sheet.py`, `list_contents.py`, `render_previews.py`, `review.sh`, `shot_test.py`, `demo_animation.py`, `physics_clip.py` | Previews and tests for sets, props and characters. |
 | `tts.py <p>` | *Optional:* placeholder AI voices (Fish Audio free model) when no user voice-over exists yet. |
-| `render_set.py`, `contact_sheet.py`, `list_contents.py`, `render_previews.py`, `review.py`, `shot_test.py`, `demo_animation.py`, `physics_clip.py` | Previews and tests for sets, props and characters. |
+| `render_set.py`, `contact_sheet.py`, `list_contents.py`, `render_previews.py`, `review.sh`, `shot_test.py`, `demo_animation.py`, `physics_clip.py` | Previews and tests for sets, props and characters. |
 
 ---
 
 ## 4. Extending the library (where to add things)
 
-Every addition goes into `src/`, gets built with `python build.py`, and gets a line in `docs/library.md` or `docs/characters.md`. Anything learned along the way goes in `docs/learnings.md`.
+Every addition goes into `src/`, gets built with `./build.sh`, and gets a line in `docs/library.md` or `docs/characters.md`. Anything learned along the way goes in `docs/learnings.md`.
 
 ### Add a character
 1. Copy the closest script: `src/characters/mom.py` (supporting cast) or `blonde_boy.py` / `girl_lead.py` (leads). Save it as `src/characters/<name>.py`.
@@ -170,7 +160,7 @@ Every addition goes into `src/`, gets built with `python build.py`, and gets a l
    - `RIG_NAME = '<CamelCase>_Rig'`
    - `OUT = os.path.join(ROOT, 'characters', NAME, NAME + '.blend')`
 3. Change the proportions, the `PAL` colours, the outfit calls (`src/lib/outfit.py`) and the hair (petal locks via `src/lib/hair.py`).
-4. `python build.py <name>`, then `python src/tools/review.py characters/<name>/<name>.blend <outdir>` and check the sheets. Hair quality matters most.
+4. `./build.sh <name>`, then `src/tools/review.sh characters/<name>/<name>.blend <outdir>` and check the sheets. Hair quality matters most.
 5. Add a speaker letter for them in the `cast.json` of each project they appear in.
 
 ### Add an outfit to an existing character
@@ -190,7 +180,7 @@ Every addition goes into `src/`, gets built with `python build.py`, and gets a l
    - `MARK_*` empties where characters stand or sit
    - `CAM_*` preview cameras
    - named objects for anything a character picks up (e.g. `K_Milk`)
-4. `python build.py <name>`, then preview every camera:
+4. `./build.sh <name>`, then preview every camera:
    ```
    blender -b sets/<name>/<name>.blend -P src/tools/render_set.py -- /tmp/x cams
    ```
@@ -198,14 +188,14 @@ Every addition goes into `src/`, gets built with `python build.py`, and gets a l
 
 ### Add a prop
 1. Write a builder `def my_prop(loc=(0,0,0), rz=0, parent=None, name='MyProp'):` in `src/lib/propkit.py`, using the same pattern as its neighbours.
-2. Add it to `ITEMS` in `src/props/props.py`, then `python build.py props`.
+2. Add it to `ITEMS` in `src/props/props.py`, then `./build.sh props`.
 3. In a shot: `hold={'R': 'PROP_MyProp'}` or `items=[{'prop': 'PROP_MyProp', 'pos': [...]}]`. A set-specific prop is built in the set and referenced by object name.
 
 ### Add an expression, pose or camera behaviour
 - **Faces are 2D drawn sprites** (the reference style), not 3D shapes.
   - The sprites are drawn by `src/tools/draw_face_sprites.py` into `assets/faces/*.png` (eyes for male and female, brows, mouths, fx) plus `atlas.json`.
   - `src/lib/finish.py` projects them onto every head as decals driven by rig props: `eye_L/eye_R/brow_L/brow_R/mouth` (sprite index) and `fx_blush/dread/sweat/tear/vein/sparkle` (0/1).
-  - **New eye, mouth or fx shape:** add a drawing function + name in `draw_face_sprites.py`, run it, then `python build.py characters`.
+  - **New eye, mouth or fx shape:** add a drawing function + name in `draw_face_sprites.py`, run it, then `./build.sh characters`.
   - **New expression:** add an entry to the `EXPR` table in `src/tools/shot.py`, combining sprite names (eye / eyeL / eyeR, brow / browL / browR, mouth, fx list).
   - **Lip-sync talk mouths per mood:** the `TALK` table in `src/tools/shot.py`.
 - **Poses:** `POSES` table in `src/tools/shot.py` (FK bone rotations in degrees).
@@ -271,11 +261,6 @@ Every character has 2D sprite faces:
 
 ---
 
-## 5b. Rendering on Google Colab
-- **Repo** (`https://github.com/qubydev/Finn.git`, `main`): only reusable things: code, docs, the built library `.blend` files (characters, sets, props), faces, fonts. Project audio, renders, edits, `.env` and Poly Haven downloads are not in git.
-- **Render pack** (everything for one video part): `python src/tools/make_render_pack.py <project>/<partN> [--quality draft|preview|final]` → `projects/<project>/<partN>/render_pack.zip` (~38 MB for crush_roommate part1): `render.json` `{"project", "part", "quality", "shots": [shot specs]}` + `audio/vo.wav`, `audio/timeline.json`, `audio/lines/`.
-- **Colab** (T4 GPU): clone the repo, set env vars, run `%run Finn/colab.py`. It installs what's missing (`colab_setup.py`), writes `.env` from `*_API_KEY` env vars and opens the Gradio app. Upload the render pack, Start, download the video.
-
 ## 6. Rules of thumb
 - Draft first. Hand off for the final render only after the user approves the part.
 - New needs go into the shared library, so the next video gets them for free.
@@ -286,17 +271,16 @@ Every character has 2D sprite faces:
 The share zip leaves out everything that can be re-made or re-downloaded. To get a working copy:
 1. Install **Blender 5.x** (same major version), **Python 3.10+** and **ffmpeg**.
 2. Copy `.env.example` to `.env` and fill in the keys (`ELEVEN_LABS_API_KEY`, optional `FISH_AUDIO_API_KEY`). Keys are never in the zip.
-3. Download the Poly Haven assets (CC0, about 470 MB): `python src/tools/fetch_polyhaven.py` → `assets/polyhaven/`.
-4. Build the library (characters, props, sets → `.blend` files): `python build.py` (finds Blender itself; set the `BLENDER` env var if it's somewhere unusual).
+3. Download the Poly Haven assets (CC0, about 470 MB): `python3 src/tools/fetch_polyhaven.py` → `assets/polyhaven/`.
+4. Build the library (characters, props, sets → `.blend` files): `./build.sh`. On Windows, run each item's builder directly, e.g. `blender -b --factory-startup -P src/sets/apartment.py` (or port build.sh to Python).
 5. Optional:
    - reference video for studying the style: `yt-dlp -o "references/%(title)s [%(id)s].%(ext)s" https://www.youtube.com/watch?v=kna1AzWpJ2U`
-   - Whisper venv (only for user-recorded voice-overs): `python -m venv .venv`, then `.venv/Scripts/python -m pip install faster-whisper numpy pillow` (macOS: `.venv/bin/python`). The `small.en` model downloads once to `~/.cache/huggingface`.
-6. Re-create a project's voice track from the cached clips (no API cost, cache in `audio/tts/`): `python src/tools/voice.py <project>`. Then run `partN/shots.py`, `stills.py`, `render_queue.py`.
+   - Whisper venv (only for user-recorded voice-overs): `python3 -m venv .venv && .venv/bin/pip install faster-whisper numpy`
+6. Re-create a project's voice track from the cached clips (no API cost, cache in `audio/tts/`): `python3 src/tools/voice.py <project>`. Then run `partN/shots.py`, `stills.sh`, `render_queue.sh`.
 
 **Windows notes:**
-- All tools are Python; run them as `python src/tools/<tool>.py …` from PowerShell or any shell.
-- ffmpeg encoders are chosen automatically (`sysutil.video_codec`): VideoToolbox + `aac_at` on macOS, NVENC (or libx264) + native `aac` elsewhere.
-- Text files are read/written as UTF-8 explicitly (Windows Python defaults to cp1252). Keep `encoding='utf-8'` on every text `open()` in new code.
+- `render_queue.sh`, `stills.sh` and `build.sh` are zsh scripts; use Git Bash / WSL or port them to Python.
+- ffmpeg: replace `h264_videotoolbox` / `aac_at` (Mac only) with `h264_nvenc` (NVIDIA) or `libx264`, and `aac`.
 - With 4 GB of VRAM, cap texture size in drafts if EEVEE runs out of memory.
 
 **Not in the zip (re-made by the steps above):** `.env`, `.venv/`, `assets/polyhaven/`, the built `characters/ sets/ props/*.blend`, `references/`, every `renders/`, `edit/` and `blend/` folder, `shots.json`, and audio build files (`vo.wav`, `lines/`, `_build/`, the old Fish `dialogue/` and `_tts/` placeholders).

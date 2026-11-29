@@ -19,8 +19,8 @@ Each character folder also holds `turnaround.jpg` and `hair_closeups.jpg`. Finn 
 
 ## Layout
 - **Source:** the character scripts are in `../src/characters/` and the shared code is in `../src/lib/`. See `../GUIDE.md` for the full workspace structure.
-- **Rebuild:** from the `video1` folder, run `python build.py characters`, or a single character with `python build.py leo`.
-- **Previews:** `python src/tools/review.py characters/<char>/<char>.blend <outdir>` writes body and head review sheets.
+- **Rebuild:** from the `video1` folder, run `./build.sh characters`, or a single character with `./build.sh leo`.
+- **Previews:** `src/tools/review.sh characters/<char>/<char>.blend <outdir>` writes body and head review sheets.
 - **New character:** see `../GUIDE.md`, section "Extending the library".
 
 ## Faces (2D sprites)

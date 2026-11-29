@@ -1,7 +1,7 @@
 """
 Draw the 2D face-feature sprite atlases (reference style: navy outlines, dark eye ovals with big highlights,
 lid strokes, drawn mouths with tongue / teeth, hatch blush, dread lines, sweat drops).
-  python src/tools/draw_face_sprites.py          -> assets/faces/{eyes_m,eyes_f,brows,mouth,fx}.png + atlas.json
+  python3 src/tools/draw_face_sprites.py          -> assets/faces/{eyes_m,eyes_f,brows,mouth,fx}.png + atlas.json
 Each atlas is a grid of 256 px cells (8 columns). Cell index = row * 8 + col. Index names are in atlas.json and
 are what shots use (e.g. expr eye='happy', mouth='grin'). Sprites are drawn as the character's LEFT side; the
 right-side decal mirrors them. To add a shape: add a function + its name to the lists below, rerun, rebuild characters.
@@ -207,7 +207,7 @@ def atlas(name, items, draw_arg=None):
 
 meta = {'eyes_m': atlas('eyes_m', EYES, False), 'eyes_f': atlas('eyes_f', EYES, True), 'brows': atlas('brows', BROWS),
         'mouth': atlas('mouth', MOUTHS), 'fx': atlas('fx', FX)}
-json.dump(meta, open(os.path.join(OUT, 'atlas.json'), 'w', encoding='utf-8'), indent=1)
+json.dump(meta, open(os.path.join(OUT, 'atlas.json'), 'w'), indent=1)
 # preview sheet on skin colour
 prev = []
 for k in ('eyes_f', 'eyes_m', 'brows', 'mouth', 'fx'):

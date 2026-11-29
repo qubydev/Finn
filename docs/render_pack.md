@@ -113,32 +113,20 @@ Then the user opens the printed `Finn render: https://…` link, uploads `render
 
 ## In this Mac workspace (read this too)
 
-This folder is **not** a git clone of `qubydev/Finn`. It's the original workspace; the repo was made from a share zip and has
-since had its own changes (Windows / Colab ports: `sysutil.py`, `render_queue.py`, `stills.py`, `colab_app.py`, UTF-8 file
-handling, `--res`, …). Only the two files the pack needs were taken from the repo: `src/tools/make_render_pack.py` and
-`src/tools/sysutil.py`. Don't pull or merge the whole repo here (the user's choice).
+Since 2026-11-29 **this folder is the git repo** `qubydev/Finn` (branch `main`, remote `origin`). The user chose this
+workspace as the source of truth; the repo's old Windows ports (`build.py`, `render_queue.py`, `stills.py`, `review.py`,
+`watch.py`) were removed. Kept for Colab: `colab.py`, `src/tools/colab_app.py`, `src/tools/colab_setup.py`,
+`src/tools/make_render_pack.py`, `src/tools/sysutil.py` (ffmpeg encoder per OS: VideoToolbox on the Mac, libx264 on Colab).
 
-**Make the pack** (one part = the whole story for crush_roommate):
+**Make the pack:**
 ```
 python3 src/tools/make_render_pack.py crush_roommate/part1 --quality draft
 ```
-→ `projects/crush_roommate/part1/render_pack.zip` (418 shots, 15.9 min: about 120 MB). Give the user the path and size.
+→ `projects/<project>/<partN>/render_pack.zip` (gitignored). Give the user the path and size.
 
-**Before the user renders on Colab, the repo must have this workspace's library.** Colab renders with the repo's `src/`
-and library `.blend` files, not with the pack. Anything added or changed here since the repo was last updated must be
-pushed first, or Colab renders an old library / fails. Check what differs:
-
-1. Shallow-clone the repo into the scratchpad (never into this workspace): `git clone --depth 1 https://github.com/qubydev/Finn.git`.
-2. For every file in `src/`, `docs/`, `GUIDE.md`, `CLAUDE.md` that differs from the clone: if the repo changed it too,
-   do a 3-way merge (`git merge-file -p <local> <base> <repo>`; base = the last version both sides shared, e.g. the
-   previous update bundle or the share zip `../finn_workspace.zip`), keeping the repo's portability changes (UTF-8 `open`,
-   `--res`, `sysutil`) and this workspace's features. New files are copied as they are.
-3. Add the built library files that changed (`characters/*/*.blend`, `sets/*/*.blend`, `props/props.blend`) and the
-   assets they read by relative path (`assets/sketches/`, `assets/sfx/`, `assets/faces/`). Poly Haven files are NOT pushed
-   (Colab downloads them).
-4. Prove it works without rendering: build a test root (clone's `src/` + merged files, symlinks to the library) and run
-   `shot.py -- <project>/<part> <shot> --save` for shots that use the new features (it builds the scene, renders nothing).
-5. Zip it with repo-relative paths as `../finn_repo_update.zip` and tell the user to unzip it into their repo clone,
-   commit and push (the user decides on the push). Delete the clone afterwards.
-
-The last update bundle (2026-11-29) is `../finn_repo_update.zip`; its file list is in `docs/repo_update_2026-11-29.txt`.
+**Before the user renders:** Colab clones `main`, so everything the shots use (src/, the built `.blend` files, `assets/faces`,
+`assets/sketches`, `assets/sfx`) must be committed and pushed. Check with `git status`, then (only when the user asks)
+`git add -A && git commit && git push origin main`. Commits are authored as `ms9851 <ms9851@users.noreply.github.com>`
+(repo-local git config). The GitHub login is stored in the macOS Keychain after the user enters it once; never type
+tokens for the user. Ignored on purpose: `.env`, `.venv/`, `assets/polyhaven/` (Colab downloads it), `references/`,
+`projects/*/audio/` (travels in the pack), renders / edits / blends / shots.json / render_pack.zip, `*.bak_*` / `*.cut1` backups.

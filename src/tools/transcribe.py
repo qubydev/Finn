@@ -1,6 +1,6 @@
 """
 Transcribe the user's voice-over with local Whisper (faster-whisper, offline) to word timestamps.
-  .venv/Scripts/python src/tools/transcribe.py <project> [--model small.en]
+  .venv/bin/python src/tools/transcribe.py <project> [--model small.en]
 Input : projects/<project>/audio/voiceover.(wav|mp3|m4a|flac|ogg)   (the user's TTS file, any name starting 'voiceover')
 Output: projects/<project>/audio/vo_source.wav     48 kHz mono copy of the user's file (align.py turns it into vo.wav)
         projects/<project>/audio/transcript.json   {"words": [[word, start, end, prob], ...], "segments": [...]}
@@ -38,10 +38,10 @@ for s in segs:
     for w in s.words or []:
         words.append([w.word.strip(), round(w.start, 3), round(w.end, 3), round(w.probability, 3)])
     msg = 'transcribing %.0f / %.0f s (%.0f%%)' % (s.end, dur, 100 * s.end / dur)
-    open(prog, 'w', encoding='utf-8').write(msg + '\n')
+    open(prog, 'w').write(msg + '\n')
     if int(100 * s.end / dur) // 10 != getattr(sys, '_last10', -1):
         sys._last10 = int(100 * s.end / dur) // 10; print(msg, flush=True)
 json.dump({'model': model_name, 'source': os.path.basename(src), 'duration': dur, 'words': words, 'segments': segments},
-          open(os.path.join(ad, 'transcript.json'), 'w', encoding='utf-8'), indent=0)
+          open(os.path.join(ad, 'transcript.json'), 'w'), indent=0)
 os.remove(prog)
 print('%d words in %.0f s -> audio/transcript.json' % (len(words), time.time() - t0))

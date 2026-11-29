@@ -29,7 +29,7 @@ Format: `- YYYY-MM-DD: what happened → what to do instead (where it's handled)
 - 2026-11-29: The user pasted the next stretch of the story to append. Kept it word for word except two continuity edits (the apartment has one bedroom and no stairs): "comes downstairs" → "walks out of the bedroom", and the vent is "between her room and the couch you now sleep on". Tell the user about any such edit.
 
 ## Machine / tools (M3, 8 GB)
-## Machine / tools (now Windows 11, RTX 3050 Laptop 4 GB, Blender 5.3; earlier M3 Mac)
+## Machine / tools (M3 Mac, this folder = the git repo qubydev/Finn; the Windows notes below are from the repo's Windows period, whose .py ports were removed 2026-11-29)
 - 2026-11-29: First Colab run was on a CPU-only runtime: nvidia-smi empty, Blender fell back to llvmpipe (163 s for a 320x180 test). colab_setup.py now stops at step 1 when there is no GPU.
 - 2026-11-29: The gradio share link failed on Colab ("login to server failed: session shutdown") → launch like working Colab notebooks do: in the notebook kernel (`%run Finn/colab.py`) with `share=True, debug=True, ssr_mode=False` (Gradio 5 SSR starts an extra Node server). The share server still refused ("session shutdown"), and the Colab proxy link opens a blank page (browser security) → colab.py falls back to a Cloudflare quick tunnel (cloudflared, no account) and prints the trycloudflare.com link. The GPU render test is removed (first EEVEE render on the T4 took 120 s, mostly shader compilation); step 1 still stops on no GPU.
 - 2026-11-29: trycloudflare quick tunnels buffer Gradio's streamed (SSE) updates until the event ends (measured: 6 ticks 1 s apart all arrived at 6.5 s; not fixed by HTTP/2, no compression, or an exact text/event-stream header) → the app runs renders in a background thread and the page polls every 2 s with gr.Timer + queue=False events (plain requests). Verified live through a tunnel. Log lines also print to the Colab cell.
@@ -72,7 +72,6 @@ Format: `- YYYY-MM-DD: what happened → what to do instead (where it's handled)
 - 2026-11-28: An HDRI world floods interiors with light → Light Path "Is Camera Ray" mix: the background is visible at full strength while its lighting strength is about 0.18.
 
 ## Shots / animation
-- 2026-11-29: Quick tests: `render_queue.py <p>/partN --draft --res 256x144 --seconds 10` renders a tiny clip into `<shot>_draft_256x144` folders (never overwrites the 360p draft) and prints the `edit.py ... --res 256x144` command to cut it. Subtitles scale with the height, so they are tiny at 144p.
 - 2026-11-28: Singles in two-character scenes often had the other character's head filling the frame → auto_frame now casts rays from the camera across the frame (centre, sides, top) and swings `az` by ±15…80° until no other character is in front. A single centre ray from the subject wasn't enough: it hits the subject's own hair first, and blockers sit off-centre.
 - 2026-11-28: Over-the-shoulder (`over=`) pushed further back went behind walls (the wall clamp is skipped for over shots) → keep the original distance; prefer an angled single (`az` ±30–40) when the near head is too big.
 - 2026-11-28: Rigify leg FK on these rigs: **+X on `thigh_fk` swings the leg backward** → `LEG_X = -1` in shot.py. With the wrong sign, sitting characters sank into the furniture.

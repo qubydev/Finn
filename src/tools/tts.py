@@ -3,7 +3,7 @@ OPTIONAL placeholder voice-over with Fish Audio. The normal pipeline is: the USE
 drops it in audio/ as voiceover.*, then transcribe.py + align.py. Use this only for quick temp voices.
 
 Voice-over for a project with Fish Audio (key in video1/.env as FISH_AUDIO_API_KEY).
-  python src/tools/tts.py episode1
+  python3 src/tools/tts.py episode1
 Reads   episode1/script_part1.md  (everything after the first '---')
         episode1/voices.json      {"N": voice_id, "F": ..., "R": ..., "L": ...} + "quotes": [speaker per quote, in order]
 Writes  episode1/audio/lines/NNN_<spk>.mp3   (cached: delete a file to regenerate that line)
@@ -20,13 +20,11 @@ def project_dir(name):
     p = os.path.join(ROOT, 'projects', name)
     return p if os.path.isdir(p) else os.path.abspath(name)
 EPD = project_dir(EP)
-_envf = os.path.join(ROOT, '.env')
-env = dict(l.strip().split('=', 1) for l in open(_envf, encoding='utf-8') if '=' in l) if os.path.exists(_envf) else {}
-env.update({k: v for k, v in os.environ.items() if k.endswith('_API_KEY') or k.startswith('FISH_AUDIO')})   # env vars win (Colab)
+env = dict(l.strip().split('=', 1) for l in open(os.path.join(ROOT, '.env')) if '=' in l)
 KEY = env['FISH_AUDIO_API_KEY']
 MODEL = env.get('FISH_AUDIO_MODEL', 's2.1-pro-free')
-cfg = json.load(open(os.path.join(EPD, 'voices.json'), encoding='utf-8'))
-script = open(os.path.join(EPD, cfg.get('script', 'script.md')), encoding='utf-8').read().split('\n---\n', 1)[1]
+cfg = json.load(open(os.path.join(EPD, 'voices.json')))
+script = open(os.path.join(EPD, cfg.get('script', 'script.md'))).read().split('\n---\n', 1)[1]
 
 # ---- parse into (speaker, text) lines ----------------------------------------------------------
 lines = []
@@ -67,7 +65,7 @@ for i, (spk, text) in enumerate(lines):
     raw = os.path.join(LD, '%03d_%s.raw.wav' % (i, spk))
     out = os.path.join(LD, '%03d_%s.wav' % (i, spk))
     meta = os.path.join(LD, '%03d_%s.txt' % (i, spk))
-    if not (os.path.exists(out) and os.path.exists(meta) and open(meta, encoding='utf-8').read() == spk + '|' + cfg[spk] + '|' + text):
+    if not (os.path.exists(out) and os.path.exists(meta) and open(meta).read() == spk + '|' + cfg[spk] + '|' + text):
         print('TTS', i, spk, text[:60])
         tts(text, cfg[spk], raw)
         # trim leading/trailing silence, 48k mono
@@ -76,7 +74,7 @@ for i, (spk, text) in enumerate(lines):
                         'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse',
                         '-ar', '48000', '-ac', '1', out], check=True)
         os.remove(raw)
-        open(meta, 'w', encoding='utf-8').write(spk + '|' + cfg[spk] + '|' + text)
+        open(meta, 'w').write(spk + '|' + cfg[spk] + '|' + text)
     files.append(out)
 
 # ---- assemble with natural gaps + rough word timings -------------------------------------------
@@ -98,7 +96,7 @@ for i, ((spk, text), f) in enumerate(zip(lines, files)):
     concat.append(('file', f)); t += d
 lst = os.path.join(TD, 'concat.txt')
 sil = os.path.join(TD, 'sil_%d.wav')
-with open(lst, 'w', encoding='utf-8') as fh:
+with open(lst, 'w') as fh:
     fh.write("file '%s'\n" % (sil % 400))
     for kind, v in concat:
         if kind == 'silence':
@@ -113,7 +111,7 @@ if not os.path.exists(sil % 400):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', '0.4', sil % 400], check=True)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-ar', '48000', '-ac', '1',
                 os.path.join(EPD, 'audio', 'vo.wav')], check=True)
-json.dump(timeline, open(os.path.join(EPD, 'audio', 'timeline.json'), 'w', encoding='utf-8'), indent=1)
+json.dump(timeline, open(os.path.join(EPD, 'audio', 'timeline.json'), 'w'), indent=1)
 # lip-sync clips where shot.py expects them
 import shutil
 shutil.rmtree(os.path.join(EPD, 'audio', 'lines'), ignore_errors=True)

@@ -1,4 +1,4 @@
-"""Tile PNG renders into one labelled sheet:  python src/tools/contact_sheet.py <indir> <out.jpg> [cols] [tile_w]"""
+"""Tile PNG renders into one labelled sheet:  python3 src/tools/contact_sheet.py <indir> <out.jpg> [cols] [tile_w]"""
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 ind, out = sys.argv[1], sys.argv[2]
@@ -10,14 +10,10 @@ th = int(tw * ims[0].height / ims[0].width)
 rows = (len(ims) + cols - 1) // cols
 sheet = Image.new('RGB', (cols * tw, rows * (th + 26)), (40, 42, 50))
 dr = ImageDraw.Draw(sheet)
-font = None
-for fp in ('/System/Library/Fonts/Helvetica.ttc', 'C:/Windows/Fonts/arial.ttf',
-           os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'fonts', 'Montserrat-VF.ttf')):
-    try:
-        font = ImageFont.truetype(fp, 16); break
-    except Exception:
-        pass
-font = font or ImageFont.load_default()
+try:
+    font = ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc', 16)
+except Exception:
+    font = ImageFont.load_default()
 for i, (f, im) in enumerate(zip(files, ims)):
     x, y = (i % cols) * tw, (i // cols) * (th + 26)
     sheet.paste(im.resize((tw, th)), (x, y + 26))

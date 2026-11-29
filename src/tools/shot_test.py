@@ -10,7 +10,7 @@ argv = sys.argv[sys.argv.index('--') + 1:]
 OUT, CAM = argv[0], argv[1]
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(SRC)
-exec(open(os.path.join(SRC, 'lib/look.py'), encoding='utf-8').read())
+exec(open(os.path.join(SRC, 'lib/look.py')).read())
 def char_collection(path, model):
     """a character file's main collection: CamelCase of its file name (convention), else the last non-helper one"""
     camel = ''.join(w.capitalize() for w in model.split('_'))

@@ -1,6 +1,6 @@
 """
 Check a project's script + cast and write the plain text the user feeds to their TTS.
-  python src/tools/prepare_script.py <project>
+  python3 src/tools/prepare_script.py <project>
 -> projects/<project>/narration_tts.txt  (cast.json voiceover "narration": narration only; dialogue is made with Fish)
    or projects/<project>/script_tts.txt     (voiceover "full": the whole story)
 Prints every quote with its speaker so the cast.json "quotes" list can be checked.
@@ -30,9 +30,9 @@ if load_cast(pd).get('voiceover', 'full') == 'narration':
             cur = [l['para'], []]; paras.append(cur)
         cur[1].append(l['text'])
     out = os.path.join(pd, 'narration_tts.txt')
-    open(out, 'w', encoding='utf-8').write('\n\n'.join(' '.join(p[1]) for p in paras) + '\n')
+    open(out, 'w').write('\n\n'.join(' '.join(p[1]) for p in paras) + '\n')
     print('voiceover mode: narration only (dialogue via Fish Audio). Give the user', out)
 else:
     out = os.path.join(pd, 'script_tts.txt')
-    open(out, 'w', encoding='utf-8').write(tts_text(pd))
+    open(out, 'w').write(tts_text(pd))
     print('voiceover mode: full. Give the user', out)

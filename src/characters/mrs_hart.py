@@ -12,7 +12,7 @@ ROOT = os.path.dirname(SRC)                                             # .../vi
 
 def use(rel):
     """run a shared module in this script's namespace"""
-    exec(open(os.path.join(SRC, rel), encoding='utf-8').read(), globals())
+    exec(open(os.path.join(SRC, rel)).read(), globals())
 
 NAME, COL_NAME, RIG_NAME = 'mrs_hart', 'MrsHart', 'MrsHart_Rig'
 OUT = os.path.join(ROOT, 'characters', NAME, NAME + '.blend')

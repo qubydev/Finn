@@ -33,3 +33,10 @@ projects/*/audio/
 # ---- kept on purpose (don't ignore):
 #   characters/ sets/ props/        built library .blend files, so a fresh clone renders without rebuilding
 # project audio is per-video: it stays on the PC and travels in the render pack (src/tools/make_render_pack.py)
+
+# ---- this workspace (Mac)
+projects/*/edit_samples/
+projects/*/part*/shots_trace.json
+archive/crush_roommate_old_fish_audio/
+*.bak_*
+*.cut1

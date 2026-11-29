@@ -1,6 +1,6 @@
 """
 Download CC0 assets from Poly Haven (polyhaven.com) into video1/assets/polyhaven/.
-  python src/tools/fetch_polyhaven.py            (skips what is already there)
+  python3 src/tools/fetch_polyhaven.py            (skips what is already there)
 Models: glTF @1k (with textures). Textures: diffuse / normal(GL) / roughness @2k. HDRIs: 2k .hdr
 All Poly Haven assets are CC0 (no attribution required).
 """

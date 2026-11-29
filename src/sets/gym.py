@@ -12,7 +12,7 @@ SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(SRC)
 
 def use(rel):
-    exec(open(os.path.join(SRC, rel), encoding='utf-8').read(), globals())
+    exec(open(os.path.join(SRC, rel)).read(), globals())
 
 NAME = 'Gym'
 OUT = os.path.join(ROOT, 'sets', 'gym', 'gym.blend')

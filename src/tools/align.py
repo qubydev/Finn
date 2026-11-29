@@ -1,6 +1,6 @@
 """
 Align the Whisper transcript to the script so every script line (and word) gets exact times + its speaker.
-  python src/tools/align.py <project>
+  python3 src/tools/align.py <project>
 Two modes (cast.json "voiceover"):
   "full"      : the user's file contains everything (narration + dialogue)
   "narration" : the user's file is narration only; dialogue lines are generated with Fish Audio using
@@ -28,7 +28,7 @@ if MODE == 'narration':
     lines = [l for l in lines if l['spk'] == 'N']
 if used != given:
     raise SystemExit('cast.json "quotes" (%d) does not match the quotes in the script (%d); run prepare_script.py' % (given, used))
-tr = json.load(open(os.path.join(ad, 'transcript.json'), encoding='utf-8'))
+tr = json.load(open(os.path.join(ad, 'transcript.json')))
 tw = [w for w in tr['words'] if norm(w[0])]
 
 # script words with their line index
@@ -94,8 +94,8 @@ def assemble(nar):
             clip = os.path.join(dd, '%03d_%s.wav' % (li, l['spk']))
             meta = clip[:-4] + '.txt'
             key = voices[l['spk']] + '|' + l['text']
-            if not (os.path.exists(clip) and os.path.exists(meta) and open(meta, encoding='utf-8').read() == key):
-                print('  fish', l['spk'], l['text'][:60]); synth(l['text'], voices[l['spk']], clip); open(meta, 'w', encoding='utf-8').write(key)
+            if not (os.path.exists(clip) and os.path.exists(meta) and open(meta).read() == key):
+                print('  fish', l['spk'], l['text'][:60]); synth(l['text'], voices[l['spk']], clip); open(meta, 'w').write(key)
             d = duration(clip)
             for g in (GAP_IN,):
                 sil = os.path.join(bd, 'sil_%d.wav' % int(g * 1000))
@@ -114,10 +114,10 @@ def assemble(nar):
                 subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', str(GAP_OUT), sil], check=True)
             segs.append(sil); t += GAP_OUT
     lst = os.path.join(bd, 'concat.txt')
-    open(lst, 'w', encoding='utf-8').write(''.join("file '%s'\n" % x for x in segs))
+    open(lst, 'w').write(''.join("file '%s'\n" % x for x in segs))
     subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-ar', '48000', '-ac', '1',
                     os.path.join(ad, 'vo.wav')], check=True)
-    json.dump(out, open(os.path.join(ad, 'timeline.json'), 'w', encoding='utf-8'), indent=1)
+    json.dump(out, open(os.path.join(ad, 'timeline.json'), 'w'), indent=1)
     print('stitched narration + %d dialogue lines -> audio/vo.wav (%.1f s)' % (sum(1 for l in out if l['spk'] != 'N'), t))
     return out
 
@@ -127,7 +127,7 @@ for li, l in enumerate(lines):
     timeline.append({'id': li, 'spk': l['spk'], 'text': l['text'], 'para': l['para'], 'scene': l['scene'],
                      'start': round(ws[0][1], 3), 'end': round(ws[-1][2], 3),
                      'words': [[w, round(a, 3), round(b, 3)] for w, a, b in ws]})
-json.dump(timeline, open(os.path.join(ad, 'timeline.json'), 'w', encoding='utf-8'), indent=1)
+json.dump(timeline, open(os.path.join(ad, 'timeline.json'), 'w'), indent=1)
 
 # per-line clips for lip-sync
 ld = os.path.join(ad, 'lines'); os.makedirs(ld, exist_ok=True)

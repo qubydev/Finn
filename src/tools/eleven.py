@@ -7,9 +7,7 @@ The key has no voices_read permission, so voice ids are set in cast.json (it can
 import base64, json, os, subprocess, time, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-_envf = os.path.join(ROOT, '.env')
-_env = dict(l.strip().split('=', 1) for l in open(_envf, encoding='utf-8') if '=' in l) if os.path.exists(_envf) else {}
-_env.update({k: v for k, v in os.environ.items() if k.endswith('_API_KEY') or k.startswith('FISH_AUDIO')})   # env vars win (Colab)
+_env = dict(l.strip().split('=', 1) for l in open(os.path.join(ROOT, '.env')) if '=' in l)
 KEY = _env['ELEVEN_LABS_API_KEY'].strip().strip('"')
 DEFAULT_MODEL = 'eleven_multilingual_v2'
 
