@@ -31,10 +31,10 @@ Before you pack, check two things:
 ## Make the pack
 
 ```powershell
-python src/tools/make_render_pack.py <project>/<partN> --quality draft
+python src/tools/make_render_pack.py <project>/<partN> --quality 720p12
 ```
 
-- `--quality` is one of `low` (ultra-low 240p preview: 426x240, draft settings), `draft` (360p), `preview` (540p) or `final` (1080p). It is only a default: the user can still pick the quality in the app.
+- `--quality` is one of `720p12` (default: 1280x720, final-quality settings, every other frame = 12 fps look, about 0.4x the 1080p / 24 fps time), `low` (ultra-low 240p preview: 426x240, draft settings), `draft` (360p), `preview` (540p) or `final` (1080p). It is only a default: the user can still pick the quality in the app.
 - The output is `projects/<project>/<partN>/render_pack.zip`, about 40 MB for a 4-minute part. It is gitignored. Don't commit it.
 - The script re-runs `shots.py` first, so the pack always matches the current shot list.
 
@@ -45,7 +45,7 @@ Give the user the zip's path. They upload it in the Colab app.
 The zip has this layout at its root:
 
 ```
-render.json            {"project": "<project>", "part": "<partN>", "quality": "draft|preview|final",
+render.json            {"project": "<project>", "part": "<partN>", "quality": "720p12|low|draft|preview|final",
                         "shots": [ ...exactly the contents of <partN>/shots.json... ]}
 audio/vo.wav
 audio/timeline.json
@@ -61,7 +61,7 @@ This file is already in the repo. It is copied here so this document stands alon
 ```python
 """
 Make a render pack: one zip with everything project-specific a render needs (the repo supplies the library).
-  python src/tools/make_render_pack.py <project>/<partN> [--quality draft|preview|final]
+  python src/tools/make_render_pack.py <project>/<partN> [--quality 720p12|low|draft|preview|final]
 -> projects/<project>/<partN>/render_pack.zip
 Contents: render.json {"project", "part", "quality", "shots": [shot specs]}, audio/vo.wav, audio/timeline.json, audio/lines/*.wav
 """
@@ -119,7 +119,7 @@ workspace as the source of truth; the repo's old Windows ports (`build.py`, `ren
 
 **Make the pack:**
 ```
-python3 src/tools/make_render_pack.py crush_roommate/part1 --quality draft
+python3 src/tools/make_render_pack.py crush_roommate/part1 --quality 720p12
 ```
 → `projects/<project>/<partN>/render_pack.zip` (gitignored). Give the user the path and size.
 

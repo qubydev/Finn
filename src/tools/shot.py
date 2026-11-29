@@ -26,6 +26,7 @@ argv = sys.argv[sys.argv.index('--') + 1:]
 EP, SHOT = argv[0], argv[1]
 PREVIEW = '--preview' in argv
 DRAFT = '--draft' in argv          # 640x360, few samples: fast review renders
+HALF = '--half-fps' in argv        # full-quality settings, every other frame (12 fps look; edit.py holds each frame twice)
 SAVE = '--save' in argv            # don't render: save a render-ready 1080p .blend to <part>/blend/<shot>.blend
 STILL = '--still' in argv
 RES = argv[argv.index('--res') + 1] if '--res' in argv else None      # e.g. 256x144: any output size (own render folder)
@@ -947,6 +948,8 @@ if DRAFT:
         ee.shadow_resolution_scale = 0.25; ee.fast_gi_resolution = '4'
     except Exception:
         pass
+if HALF:
+    sc.frame_step = 2
 if RES:
     sc.render.resolution_x, sc.render.resolution_y = [int(v) for v in RES.lower().split('x')]
     sc.render.resolution_percentage = 100

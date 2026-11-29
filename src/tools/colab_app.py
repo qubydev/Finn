@@ -16,14 +16,15 @@ FPS = 24
 # label -> (shot.py / edit.py flags, render-folder suffix, name). 'low' = ultra-low 240p preview: draft settings
 # (6 samples, every other frame) at 426x240, about half the pixels of Draft, for a quick check of a whole video.
 QUALITY = {
+    '720p, 12 fps (default: whole video in a few sessions)': (['--half-fps', '--res', '1280x720'], '_1280x720', '720p12'),
     'Ultra-low 240p (quick check, 12 fps look)': (['--draft', '--res', '426x240'], '_draft_426x240', 'low'),
     'Draft 360p (fast, 12 fps look)': (['--draft'], '_draft', 'draft'),
     'Preview 540p': (['--preview'], '_preview', 'preview'),
     'Final 1080p (24 fps)': ([], '', 'final'),
 }
-DEFAULT_QUALITY = 'draft'
+DEFAULT_QUALITY = '720p12'          # final-quality look at 1280x720, every other frame (about 0.4x the 1080p / 24 fps time)
 def quality_label(name):
-    """pack quality name (low / draft / preview / final) -> the radio label"""
+    """pack quality name (720p12 / low / draft / preview / final) -> the radio label"""
     return next((k for k, v in QUALITY.items() if v[2] == name), next(k for k, v in QUALITY.items() if v[2] == DEFAULT_QUALITY))
 STATE = {'stop': False, 'procs': [], 'running': False}
 STARTED = {}
@@ -163,7 +164,7 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last='', t_start='', t_en
             fh.write(log[-1] + '\n')
         return '\n'.join(log[-600:])
     flags, suf, vname = QUALITY[quality]
-    draft = '--draft' in flags
+    draft = '--draft' in flags or '--half-fps' in flags      # every other frame is rendered
     if not os.path.isdir(os.path.join(REPO, 'assets', 'polyhaven', 'textures')):
         msg = 'Poly Haven textures are missing (assets/polyhaven). Re-run colab.py, it downloads them.'
         yield '❌ ' + msg, L(msg), None; return
