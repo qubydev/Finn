@@ -323,19 +323,78 @@ def _img_mat(key, path):
     MATS[key] = m
     return m
 
+def _sketch_ink(img, w, h, feather=0.035):
+    """the pencil drawing as ink on white: paper tint -> 1.0, lines -> graphite, edges fade softly into the page
+    (packed into the blend; multiplied onto the page's own paper material, so it reads as drawn ON the page)"""
+    key = 'sketchink_' + img
+    if key in bpy.data.images:
+        return bpy.data.images[key]
+    import numpy as np
+    src = bpy.data.images.load(os.path.join(ROOT, 'assets', 'sketches', img + '.png'), check_existing=True)
+    W_, H_ = src.size
+    px = np.array(src.pixels[:], dtype=np.float32).reshape(H_, W_, 4)[:, :, :3]
+    lum = px @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    paper = max(0.5, float(np.percentile(lum, 85)))
+    ink = np.clip(1.0 - lum / paper, 0, 1)
+    ink = np.clip((ink - 0.05) / 0.55, 0, 1) ** 0.8         # strong, readable pencil on a bright page
+    yy, xx = np.mgrid[0:H_, 0:W_].astype(np.float32)
+    u = (xx + 0.5) / W_; v = (yy + 0.5) / H_
+    d = np.minimum(np.minimum(u, 1 - u) * w, np.minimum(v, 1 - v) * h)          # metres to the nearest edge
+    rng = np.random.default_rng(len(img))
+    wob = np.repeat(np.repeat(rng.uniform(-1, 1, (H_ // 40 + 1, W_ // 40 + 1)), 40, 0), 40, 1)[:H_, :W_]
+    t = np.clip((d + 0.006 * wob) / feather, 0, 1)
+    fade = t * t * (3 - 2 * t)
+    a = ink * fade * 0.92
+    out = np.ones((H_, W_, 4), dtype=np.float32)
+    for c_, g_ in enumerate((0.10, 0.10, 0.13)):                                 # graphite, a touch cool
+        out[:, :, c_] = 1.0 - a * (1.0 - g_)
+    im = bpy.data.images.new(key, W_, H_, alpha=False)
+    im.pixels.foreach_set(out.ravel())
+    im.pack()
+    bpy.data.images.remove(src)
+    return im
+
+def _sketch_mat(img, w, h):
+    """a copy of the page paper material with the drawing multiplied into its colour"""
+    key = 'sketchpage_' + img
+    if key in MATS:
+        return MATS[key]
+    m = MATS['paper'].copy(); m.name = 'M_' + key
+    nt = m.node_tree
+    bs = next(n for n in nt.nodes if n.type in ('BSDF_PRINCIPLED', 'BSDF_DIFFUSE', 'EMISSION'))
+    sock = bs.inputs['Base Color'] if 'Base Color' in bs.inputs else bs.inputs['Color']
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = _sketch_ink(img, w, h); tx.interpolation = 'Cubic'
+    tx.extension = 'EXTEND'
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+    mx.inputs['Factor'].default_value = 1.0
+    if sock.is_linked:
+        nt.links.new(sock.links[0].from_socket, mx.inputs['A'])
+    else:
+        mx.inputs['A'].default_value = sock.default_value
+    nt.links.new(tx.outputs['Color'], mx.inputs['B'])
+    nt.links.new(mx.outputs['Result'], sock)
+    MATS[key] = m
+    return m
+
 def sketch_page(loc=(0, 0, 0), rz=0, parent=None, name='SketchPage', img='window', caption=None):
-    """Finn's sketchbook lying open: left page with faint lines, right page = a pencil drawing (assets/sketches/<img>.png)"""
+    """Finn's sketchbook lying open: left page with faint lines, right page = a pencil drawing (assets/sketches/<img>.png)
+    drawn ON the page: it lies on the tilted right page (same tilt, just above it), uses the page's paper shading with
+    the pencil lines multiplied in, and fades out softly toward its edges (no pasted rectangle, nothing cut by the page)"""
     g = group(name, loc, rz, parent)
     box(name + '_cover', (0.62, 0.42, 0.012), (0, 0, 0.006), 'navy', parent=g, bevel=0.004, ol=0.002)
     box(name + '_left', (0.29, 0.40, 0.008), (-0.152, 0, 0.016), 'paper', rot=(0, 2, 0), parent=g, bevel=0.002, ol=0.001)
     box(name + '_right', (0.29, 0.40, 0.008), (0.152, 0, 0.016), 'paper', rot=(0, -2, 0), parent=g, bevel=0.002, ol=0.001)
     for k in range(6):
         box('%s_line%d' % (name, k), (0.2, 0.002, 0.0005), (-0.152, 0.12 - 0.05 * k, 0.0205), 'grey', parent=g, bevel=0, ol=0)
-    im = _img_mat('sketch_' + img, os.path.join(ROOT, 'assets', 'sketches', img + '.png'))
+    w, h = 0.27, 0.2025                               # 4:3 like the drawings; the faded edges blend into the 0.29 x 0.40 page
     bpy.ops.mesh.primitive_plane_add(size=1.0)
     pl = bpy.context.active_object; pl.name = name + '_drawing'
-    pl.scale = (0.26, 0.195, 1); pl.location = (0.152, 0.03 if caption else 0.0, 0.0215)
-    pl.data.materials.append(im); pl.parent = g
+    lift = 0.0040 + 0.0006                            # page half-thickness + a hair above it (no z-fighting)
+    a = math.radians(-2)
+    pl.scale = (w, h, 1)
+    pl.rotation_euler = (0, a, 0)
+    pl.location = (0.152 + lift * math.sin(a), 0.03 if caption else 0.0, 0.016 + lift * math.cos(a))
+    pl.data.materials.append(_sketch_mat(img, w, h)); pl.parent = g
     for c in list(pl.users_collection):
         c.objects.unlink(pl)
     COL.objects.link(pl)

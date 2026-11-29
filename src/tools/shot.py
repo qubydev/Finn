@@ -253,6 +253,7 @@ LEG_X = -1                     # sign (checked: +X swings the thigh backward on 
 LEGS = {
     'stand': {},
     'sit': {'thigh_fk.L': (88, 0, -4), 'thigh_fk.R': (88, 0, 4), 'shin_fk.L': (-85, 0, 0), 'shin_fk.R': (-85, 0, 0)},
+    'sit_long': {'thigh_fk.L': (88, 0, -4), 'thigh_fk.R': (88, 0, 4), 'shin_fk.L': (0, 0, 0), 'shin_fk.R': (0, 0, 0)},   # sitting up in bed, legs straight out on the mattress
     'sit_swing': {'thigh_fk.L': (88, 0, -4), 'thigh_fk.R': (88, 0, 4), 'shin_fk.L': (-85, 0, 0), 'shin_fk.R': (-85, 0, 0)},
     'sit_wide': {'thigh_fk.L': (85, 0, -14), 'thigh_fk.R': (85, 0, 14), 'shin_fk.L': (-80, 0, 0), 'shin_fk.R': (-80, 0, 0)},
     'sit_cross': {'thigh_fk.L': (88, 0, -28), 'thigh_fk.R': (88, 0, 28), 'shin_fk.L': (-140, 0, 0), 'shin_fk.R': (-140, 0, 0)},
@@ -300,7 +301,7 @@ def load_char(c):
     s = rig.scale.copy()
     rig.matrix_world = m @ Matrix.Rotation(math.radians(c.get('rz', 0)), 4, 'Z') @ Matrix.Rotation(math.radians(c.get('rx', 0)), 4, 'X')
     rig.scale = s
-    if c.get('legs') in ('sit', 'sit_wide', 'sit_cross', 'sit_swing'):    # seat height -> root (so framing sees the sitting head)
+    if c.get('legs') in ('sit', 'sit_wide', 'sit_cross', 'sit_swing', 'sit_long'):    # seat height -> root (so framing sees the sitting head)
         rig.location.z -= hip_height(rig) - 0.04
     pb = rig.pose.bones
     for side in ('.L', '.R'):
@@ -662,6 +663,12 @@ for it in spec.get('items', []):
                 for f_, on_ in ((max(1, fu - 1), True), (fu, False)):
                     x.hide_render = not on_; x.hide_viewport = not on_
                     x.keyframe_insert('hide_render', frame=f_); x.keyframe_insert('hide_viewport', frame=f_)
+        if it.get('at') is not None:      # appears at t (e.g. put down: the hand's copy goes, this one takes over)
+            fa_ = fr(it['at'])
+            for x in [o] + list(o.children_recursive):
+                for f_, on_ in ((max(1, fa_ - 1), False), (fa_, True)):
+                    x.hide_render = not on_; x.hide_viewport = not on_
+                    x.keyframe_insert('hide_render', frame=f_); x.keyframe_insert('hide_viewport', frame=f_)
         if it.get('path') and it.get('linear') and o.animation_data and o.animation_data.action:   # straight between points: no ease-in / overshoot
             try:
                 fcs_ = o.animation_data.action.fcurves
@@ -733,8 +740,8 @@ def attach(rig, side, item):
             o.matrix_world = Matrix.Translation(mw.translation) @ Matrix.Rotation(yaw + math.pi / 2, 4, 'Z') @ Matrix.Scale(1.0, 4)
 
 # ---- animate characters ---------------------------------------------------------------------------------
-# keys: [t, {pose, legs, expr, look, props, rz, pos}]; walk: [[t0, t1, [x, y, z]], ...] (turns to face the way it walks)
-SEAT = ('sit', 'sit_wide', 'sit_cross', 'sit_swing')
+# keys: [t, {pose, legs, legs_ease, expr, look, props, rz, rx, pos, ease}]; walk: [[t0, t1, [x, y, z]], ...] (turns to face the way it walks)
+SEAT = ('sit', 'sit_wide', 'sit_cross', 'sit_swing', 'sit_long')
 def place(rig, f, pos, rz, legs, rx=None, ry=None):
     """key the rig root: pos = feet (standing) or seat surface (sitting); rx = body tilt (lying -90 face up / +90 face down)"""
     p = Vector(pos)
@@ -794,8 +801,8 @@ for c in spec.get('chars', []):
             key_pose(rig, max(1, f - 6) if i else 1, state['pose'])
             state['pose'] = k['pose']; key_pose(rig, f, k['pose'])
         if 'legs' in k:
-            if i:
-                key_legs(rig, max(1, f - 6), state['legs'])
+            if i:              # 'legs_ease': frames the legs take (default 6); match the key's 'ease' to bend them with the body (sitting up, standing up)
+                key_legs(rig, max(1, f - k.get('legs_ease', 6)), state['legs'])
             state['legs'] = k['legs']; key_legs(rig, f, k['legs'])
         if 'expr' in k:
             state['expr'] = k['expr']; key_props(rig, f, k['expr'])
@@ -854,13 +861,17 @@ for c in spec.get('chars', []):
     if c.get('speaks'):
         key_lipsync(rig, c['speaks'], expr_at)
         key_talk_head(rig, c['speaks'], cam, c.get('look'), [(mouth_on[j], mouth_on[j + 1] if j + 1 < len(mouth_on) else 10 ** 6) for j in range(0, len(mouth_on), 2)])
-    for side, item in c.get('hold', {}).items():   # item: name, or {"prop": name, "at": t} (appears in the hand at t, e.g. picked up)
+    for side, item in c.get('hold', {}).items():   # item: name, or {"prop": name, "at": t, "until": t} (in the hand from at, gone from until: picked up / put down)
         before = set(bpy.data.objects.keys())
         attach(rig, side, item['prop'] if isinstance(item, dict) else item)
-        if isinstance(item, dict) and item.get('at') is not None:
-            fa = fr(item['at'])
+        if isinstance(item, dict) and (item.get('at') is not None or item.get('until') is not None):
+            sw = []
+            if item.get('at') is not None:
+                fa = fr(item['at']); sw += [(max(1, fa - 1), False), (fa, True)]
+            if item.get('until') is not None:
+                fu = fr(item['until']); sw += [(max(1, fu - 1), True), (fu, False)]
             for o in [bpy.data.objects[n] for n in set(bpy.data.objects.keys()) - before]:
-                for f_, on_ in ((max(1, fa - 1), False), (fa, True)):
+                for f_, on_ in sw:
                     o.hide_render = not on_; o.hide_viewport = not on_
                     o.keyframe_insert('hide_render', frame=f_); o.keyframe_insert('hide_viewport', frame=f_)
     for w in c.get('wear', []):       # {"prop": "PROP_Acc_Headphones", "off": t (slides down to the neck at t)}

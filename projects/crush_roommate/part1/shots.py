@@ -58,7 +58,7 @@ shot('s005', C(1), C(3), dict(on='rosie', frame='CU', az=-10, lens=55, fstop=1.6
      [ch(ROSIE, pose='bowl', expr='smile', look='cam', hold=HB, keys=[[1.0, {'expr': 'wink'}], [1.6, {'expr': 'smile'}]])], dust=60)
 # "The girl you've had a crush on since your first year of college."
 shot('s006', C(3), C(4), dict(on='finn', frame='MCU', az=20, lens=45, fstop=2.0, focus='finn', motion=['push', 'orbit_l']),
-     [ch(FINN, pose='idle', expr='dreamy', look='rosie', keys=[[1.6, {'expr': 'love'}]]),
+     [ch(FINN, pose='idle', expr='dreamy', look='rosie', keys=[[1.6, {'expr': 'shy'}]]),     # user: no heart eyes, a shy look
       ch(ROSIE, pose='bowl', expr='smile', look='finn', hold=HB)])
 # flashback: "The girl who once smiled at you in the hallway,"
 shot('s007', C(4), W(4, 10), dict(on='rosie', frame='MS', az=12, lens=38, fstop=2.0, focus='rosie', push=0.05),
@@ -375,6 +375,16 @@ TOP = dict(pos=[8.95, 3.1, 2.55], target=[8.95, 4.1, 0.6], lens=24, fstop=4.0)
 FHC = dict(pos=[8.82, 3.95, 1.95], target=[8.85, 4.6, 0.8], lens=30, fstop=1.8, focus='finn')
 RHC = dict(pos=[9.12, 3.8, 1.95], target=[9.1, 4.45, 0.8], lens=30, fstop=1.8, focus='rosie')
 TWO = dict(pos=[8.93, 3.75, 1.75], target=[8.93, 4.65, 0.78], lens=28, fstop=2.2, focus='finn')
+HIP = 0.70                       # hip joint height of both rigs (thigh head)
+def sit_up(feet, t0, t1, n=3):
+    """keys: lying face up (rx -90, root = feet) -> sitting up in bed, legs straight out (sit_long), pivoting on the hips
+    (the root alone would swing the whole body up like a plank). Hips stay at (x, y + HIP, z)."""
+    x, y, z = feet; hy = y + HIP; step = (t1 - t0) / n; ks = []
+    for i in range(1, n):
+        a = math.radians(-90 * (1 - i / n))
+        ks.append([t0 + i * step, {'rx': -90 * (1 - i / n), 'pos': [x, hy + HIP * math.sin(a), z - HIP * math.cos(a)], 'ease': round(step * 24)}])
+    ks.append([t1, {'rx': 0, 'pos': [x, hy, z - 0.04], 'legs': 'sit_long', 'legs_ease': round((t1 - t0) * 24), 'ease': round(step * 24)}])
+    return ks
 # "The next morning, you open your eyes"
 nshot(C(76), W(76, 7), dict(FHC, motion='push', amt=1.2), [mk(BFIN, expr='closed', look=None, keys=[[1.2, {'expr': 'sleepy'}]]), mk(BROS, expr='closed', look=None)], dust=60)
 # "and discover something that nearly gives you a heart attack."
@@ -407,8 +417,11 @@ b = C(85)
 nshot(C(85), C(86), dict(pos=[7.7, 0.55, 1.65], target=[9.0, 2.6, 0.7], lens=22, fstop=4.0, motion='truck_r'),
      [mk(BFIN, expr='stunned', look=None),
       mk(ROS_H, pos=BR, rz=0, rx=-90, pose='lie', expr='happy', look=None,
-         keys=[[0.6, {'rx': 0, 'pos': [9.7, 2.4, 0], 'rz': -60, 'ease': 10}]],
-         walk=[[1.2, 3.0, [7.9, 1.05, 0]], [3.0, 4.3, [6.6, 1.05, 0]]])], hide=['Door_Bed_Hinge'])
+         # sits up from the hips, scoots to the foot of the bed (legs drop over the edge), stands, walks out
+         keys=sit_up(BR, 0.35, 1.0) + [[1.0, {'pose': 'idle'}],
+               [1.6, {'pos': [9.3, 3.2, 0.62], 'ease': 12, 'legs': 'sit', 'legs_ease': 6}],
+               [2.2, {'pos': [9.3, 2.68, 0], 'ease': 10, 'legs': 'stand', 'legs_ease': 10}]],
+         walk=[[2.35, 3.8, [7.9, 1.05, 0]], [3.8, 5.0, [6.6, 1.05, 0]]])], hide=['Door_Bed_Hinge'])
 
 # =======================================================================================================
 # MUGS + DUCK TEE  lines 94-113
@@ -421,8 +434,10 @@ RT = mk(ROS_H, pos=TS, rz=180, legs='tiptoe', pose='reach_up')
 nshot(C(87), C(88), dict(on='rosie', frame='MS', az=150, el=-6, lens=35, fstop=2.0, focus='rosie', motion='push'),
      [mk(RT, expr='annoyed', look=[2.95, 2.5, 1.3], speaks='R')])
 # "You jump out of bed."
-nshot(C(88), C(89), dict(pos=[9.6, 1.1, 1.3], target=[8.9, 3.0, 0.8], lens=24, fstop=3.0, motion='static', punch=[0.2, 1.2]),
-     [mk(BFIN, pos=[8.95, 3.3, LY], expr='shock', look=None, pose='lie', keys=[[0.25, {'rx': 0, 'pos': [8.7, 2.3, 0], 'rz': 20, 'ease': 4, 'pose': 'hands_up'}]])])
+nshot(C(88), C(89), dict(pos=[9.7, 0.9, 1.45], target=[8.9, 3.0, 1.0], lens=22, fstop=3.0, motion='static', punch=[0.8, 1.15]),   # high enough to keep him in frame standing on the bed
+     [mk(BFIN, pos=[8.95, 3.3, LY], expr='shock', look=None, pose='lie',      # snaps up from the hips, springs off the mattress, lands at the foot
+         keys=sit_up([8.95, 3.3, LY], 0.06, 0.30, n=2) + [[0.52, {'pos': [8.9, 3.1, 0.62], 'ease': 5, 'legs': 'stand', 'legs_ease': 5}],
+               [0.78, {'pos': [8.7, 2.3, 0], 'rz': 20, 'ease': 6, 'pose': 'hands_up'}]])])
 # F "What happened?"
 nshot(C(89), C(90), dict(on='finn', frame='MS', az=-20, lens=32, fstop=2.2, focus='finn', motion='truck_l'),
      [mk(FINN_PJ, pos=[4.3, 1.9, 0], rz=face([4.3, 1.9], TS), pose='hands_up', expr='shock', look='rosie', speaks='F'),
@@ -1412,12 +1427,24 @@ shot(C(293), C(294), dict(on='finn', frame='CU', az=-10, lens=60, fstop=1.6, foc
 shot(C(294), W(294, 1), dict(on='leo', frame='CU', az=-20, lens=50, fstop=1.6, focus='leo', motion='static', shake=5, punch=[0.05, 1.25]), [mk(MLEO, expr='shock', look='finn', speaks='L', pose='hands_up')], **MV)
 shot(W(294, 1), C(295), dict(on='leo', frame='MCU', az=-30, lens=45, fstop=1.8, focus='leo', motion='push'), [mk(MLEO, expr='annoyed', look='finn', speaks='L', pose='point'), mk(MFIN, expr='shock', look='leo')], **MV)
 # "Before you can answer, Leo grabs a box from your desk and accidentally knocks your sketchbook onto the floor."
+# Leo steps to the desk on "grabs", lifts a box on "box", the box swings left on "knocks" and the sketchbook flies off onto the floor.
+# (The old camera sat inside Finn's head, and the fall was keyed at the shot's end, so it never showed.)
 k0 = C(295)
-fall = C(296) - k0
-shot(C(295), C(296), dict(pos=[9.3, 1.6, 1.4], target=[10.1, 0.5, 0.75], lens=30, fstop=2.4, focus='leo', motion='static', punch=[fall + 0.3, 1.15]),
-     [mk(MFIN, expr='thinking', look='leo'), mk(MLEO, pose='idle', expr='happy', look=[10.0, 0.4, 0.8], keys=[[0.6, {'rz': 180, 'pose': 'carry_box'}], [fall, {'expr': 'shock'}]])],
-     items=BOXES + [{'prop': 'PROP_Sketchbook_Closed', 'pos': [10.0, 0.55, 0.765], 'path': [[fall, [10.0, 0.55, 0.765]], [fall + 0.35, [9.9, 0.95, 0.02]]], 'spin': [0, 400, 90]}],
-     hide=DESK_HIDE + ['B_Sketchbook'])
+wt = lambda i: W(295, i) - k0
+LDESK = [10.48, 1.08, 0]                       # in front of the desk, facing it (desk top 0.76, front edge y 0.705)
+BOXD = [10.45, 0.42, 0.76]; BOXUP = [10.48, 0.76, 0.86]
+SKB0 = [10.08, 0.6, 0.765]
+knock = wt(13)
+shot(C(295), C(296), dict(pos=[11.3, 2.25, 1.95], target=[10.1, 0.75, 0.5], lens=22, fstop=2.8, focus='leo', motion='push', amt=0.6, punch=[knock + 0.3, 1.12]),
+     [mk(MFIN, expr='thinking', look='leo', keys=[[knock + 0.3, {'expr': 'shock', 'look': [9.9, 0.95, 0.05]}]]),
+      mk(MLEO, pose='idle', expr='happy', look=[10.45, 0.42, 0.9], walk=[[wt(4), wt(5) + 0.35, LDESK]], walk_turn=0,
+         keys=[[wt(7) + 0.15, {'pose': 'reach_down'}], [wt(7) + 0.6, {'pose': 'carry_box'}],
+               [knock + 0.2, {'expr': 'shock', 'look': [9.9, 0.95, 0.05]}]])],
+     items=BOXES + [
+         {'prop': 'PROP_MovingBox', 'pos': BOXD, 'path': [[wt(7) + 0.2, BOXD, [0, 0, 0]], [wt(7) + 0.65, BOXUP, [0, 0, 0]], [knock - 0.15, BOXUP, [0, 0, 0]],
+                                                         [knock + 0.1, [10.36, 0.8, 0.86], [0, 0, -14]], [knock + 0.45, BOXUP, [0, 0, -4]]]},
+         {'prop': 'PROP_Sketchbook_Closed', 'pos': SKB0, 'rz': 15, 'path': [[knock, SKB0], [knock + 0.15, [10.0, 0.76, 0.82]], [knock + 0.5, [9.9, 0.95, 0.02]]], 'spin': [0, 400, 90]}],
+     hide=DESK_HIDE + ['B_Sketchbook', 'B_Markers', 'B_Duck', 'B_PencilCase'])
 # "It lands open."
 SKF = {'prop': 'PROP_Sketch_Window', 'pos': [9.9, 1.0, 0.0], 'rz': 160}
 shot(C(296), C(297), dict(pos=[9.9, 1.45, 0.85], target=[9.9, 1.0, 0.02], lens=35, fstop=2.0, motion='push', amt=1.4), [], items=[SKF], hide=DESK_HIDE + ['B_Sketchbook'])
@@ -1465,11 +1492,17 @@ shot(C(315), C(316), dict(on='finn', frame='CU', az=15, lens=55, fstop=1.6, focu
 # "She stares at you."
 shot(C(316), C(317), dict(on='rosie', frame='CU', az=-5, lens=65, fstop=1.6, focus='rosie', motion='push', amt=1.5), [mk(RQ, expr='blank', look='finn')], **HS)
 # "Then she closes the sketchbook, puts it on your desk, and walks out of the room."
-shot(C(317), C(318), dict(pos=[10.6, 2.4, 1.5], target=[8.6, 1.0, 1.0], lens=26, fstop=2.8, focus='rosie', motion='static'),
-     [mk(RQ, expr='blank', look=None, keys=[[W(317, 5) - C(317), {'pose': 'pick_up'}], [W(317, 10) - C(317), {'pose': 'idle'}]], hold={},
-         walk=[[W(317, 10) - C(317), C(318) - C(317), [7.4, 1.05, 0]]]),
+# she looks down at the book in her arms (closes it), steps to the desk, lays it down, then walks out (wide: desk, Finn and the door in view)
+q = lambda i: W(317, i) - C(317)
+RQD = [9.98, 1.02, 0]                          # at the desk's front edge (y 0.705)
+put = q(7)
+shot(C(317), C(318), dict(pos=[11.25, 2.0, 1.7], target=[9.6, 0.9, 0.7], lens=22, fstop=2.8, focus='rosie', motion='static'),
+     [mk(RQ, expr='sad', look=None, hold={'L': {'prop': 'PROP_Sketchbook_Closed', 'until': put + 0.25}},
+         keys=[[q(2), {'look': [9.75, 0.95, 0.55], 'expr': 'blank'}], [q(4) + 0.3, {'look': [10.05, 0.5, 0.76]}],
+               [put - 0.15, {'pose': 'arms_forward'}], [put + 0.45, {'pose': 'idle', 'look': None}]],
+         walk=[[q(4) + 0.1, q(5) + 0.1, RQD], [q(10) + 0.1, C(318) - C(317), [7.4, 1.05, 0]]], walk_turn=face(RQD, [10.05, 0.5])),
       mk(MF2, expr='stunned', look='rosie')],
-     items=[{'prop': 'PROP_Sketchbook_Closed', 'pos': [10.0, 0.5, 0.765], 'rz': 10}], hide=DESK_HIDE + ['B_Sketchbook'])
+     items=[{'prop': 'PROP_Sketchbook_Closed', 'pos': [10.02, 0.56, 0.765], 'rz': 10, 'at': put + 0.25}], hide=DESK_HIDE + ['B_Sketchbook'])
 # F "I think I'm gonna throw up."
 shot(C(318), C(319), dict(on='finn', frame='CU', az=15, lens=55, fstop=1.6, focus='finn', motion='push'), [mk(MFIN, expr='disgust', look='leo', speaks='F', pose='hand_chest')], **HS)
 # L "Bro, go after her!"
