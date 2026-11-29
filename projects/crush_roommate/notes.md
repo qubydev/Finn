@@ -13,7 +13,7 @@ truth-or-dare warm-up, and short narration beats. ONE part (the user: "make the 
 - [x] parts: ONE part, part1 = 0–952.2 s (lines 0–376)
 - [x] part1 shots: 418 (s001–s418), re-timed with `retime_shots.py`; Mr. Flashlight = 27 shots after the party
 - [ ] stills (framing check) → full 360p half-fps draft → user review. **Not started: the user said don't render until asked.**
-- [x] Colab render pack: `part1/render_pack.zip` (418 shots, 15.9 min, ~119 MB, quality draft). Needs the repo update `../finn_repo_update.zip` pushed to qubydev/Finn first (new sets, characters, props, shot features, SFX).
+- [x] Colab render pack: `part1/render_pack.zip` (418 shots, 15.9 min, ~119 MB, quality draft). The library is pushed: this folder is the git repo qubydev/Finn (main, 2026-11-29), so Colab has everything.
 - [ ] hand-off
 
 ## Parts
