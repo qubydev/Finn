@@ -923,7 +923,16 @@ bpy.context.view_layer.update()
 sc.frame_set(1)
 dust(cam, n=int(spec.get('dust', 35)), size=0.0022)
 ee = sc.eevee
-ee.taa_render_samples = 6 if DRAFT else (8 if PREVIEW else 16)
+ee.taa_render_samples = 6 if DRAFT else (8 if PREVIEW else 12)
+if '--samples' in argv:              # e.g. --samples 8 (faster finals)
+    ee.taa_render_samples = int(argv[argv.index('--samples') + 1])
+# speed: shadow maps are most of the render time (night set: 12 shadowed lamps; 1080p frame 8.7 s -> ~3 s on an M3).
+# Only the sun / moon casts shadows; lamps and area fills just light. Side by side it looks the same in this style
+# (2026-11-29 check: night bed, kitchen, bedroom). --all-shadows brings the old behaviour back.
+if '--all-shadows' not in argv:
+    for _o in sc.objects:
+        if _o.type == 'LIGHT' and _o.data.type in ('POINT', 'SPOT', 'AREA'):
+            _o.data.use_shadow = False
 try:
     ee.ray_tracing_options.resolution_scale = '2'
     ee.shadow_resolution_scale = 0.5; ee.shadow_ray_count = 1; ee.shadow_step_count = 4
@@ -1052,7 +1061,7 @@ if SAVE:
     bpy.app.handlers.render_write.remove(_progress)
     bd = os.path.join(EPD, 'blend'); os.makedirs(bd, exist_ok=True)
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 1080, 100
-    ee.taa_render_samples = 16
+    ee.taa_render_samples = 12
     sc.render.image_settings.file_format = 'PNG'
     sc.render.filepath = '//../renders/%s/' % SHOT          # relative to the saved .blend
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(bd, SHOT + '.blend'), relative_remap=False, compress=True)
