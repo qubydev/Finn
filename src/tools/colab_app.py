@@ -11,11 +11,18 @@ BLENDER = os.environ.get('BLENDER', '/content/blender/blender')
 _argsf = '/content/blender_args.txt'
 BARGS = shlex.split(os.environ.get('FINN_BLENDER_ARGS') or (open(_argsf).read() if os.path.exists(_argsf) else ''))
 FPS = 24
+# label -> (shot.py / edit.py flags, render-folder suffix, name). 'low' = ultra-low 240p preview: draft settings
+# (6 samples, every other frame) at 426x240, about half the pixels of Draft, for a quick check of a whole video.
 QUALITY = {
-    'Draft 360p (fastest, 12 fps look)': ('--draft', '_draft', 'draft'),
-    'Preview 540p': ('--preview', '_preview', 'preview'),
-    'Final 1080p (24 fps)': ('', '', 'final'),
+    'Ultra-low 240p (quick check, 12 fps look)': (['--draft', '--res', '426x240'], '_draft_426x240', 'low'),
+    'Draft 360p (fast, 12 fps look)': (['--draft'], '_draft', 'draft'),
+    'Preview 540p': (['--preview'], '_preview', 'preview'),
+    'Final 1080p (24 fps)': ([], '', 'final'),
 }
+DEFAULT_QUALITY = 'draft'
+def quality_label(name):
+    """pack quality name (low / draft / preview / final) -> the radio label"""
+    return next((k for k, v in QUALITY.items() if v[2] == name), next(k for k, v in QUALITY.items() if v[2] == DEFAULT_QUALITY))
 STATE = {'stop': False, 'procs': [], 'running': False}
 LOCK = threading.Lock()
 
@@ -40,8 +47,7 @@ def take_pack(path):
     ep = '%s/%s' % (job['project'], job['part'])
     partd = os.path.join(REPO, 'projects', ep); os.makedirs(partd, exist_ok=True)
     json.dump(job, open(os.path.join(partd, 'render.json'), 'w', encoding='utf-8'))
-    q = {'draft': 0, 'preview': 1, 'final': 2}.get(job.get('quality', 'draft'), 0)
-    return ep, list(QUALITY)[q]
+    return ep, quality_label(job.get('quality', DEFAULT_QUALITY))
 
 
 def make_shots(ep):
@@ -108,8 +114,8 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
         log.append(time.strftime('%H:%M:%S ') + msg)
         print(log[-1], flush=True)                 # also in the Colab cell
         return '\n'.join(log[-400:])
-    flag, suf, vname = QUALITY[quality]
-    draft = flag == '--draft'
+    flags, suf, vname = QUALITY[quality]
+    draft = '--draft' in flags
     if not os.path.isdir(os.path.join(REPO, 'assets', 'polyhaven', 'textures')):
         msg = 'Poly Haven textures are missing (assets/polyhaven). Re-run colab.py, it downloads them.'
         yield '❌ ' + msg, L(msg), None; return
@@ -149,7 +155,7 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
                 s = pending.pop(0)
                 lf = os.path.join(rd, s['name'] + suf + '.log')
                 cmd = [BLENDER] + BARGS + ['-b', '--factory-startup', '-P', os.path.join(REPO, 'src', 'tools', 'shot.py'),
-                                           '--', ep, s['name']] + ([flag] if flag else [])
+                                           '--', ep, s['name']] + flags
                 if shutil.which('stdbuf'):
                     cmd = ['stdbuf', '-oL', '-eL'] + cmd          # Linux: write each log line at once, not in chunks
                 p = subprocess.Popen(cmd, cwd=REPO, stdout=open(lf, 'w', encoding='utf-8'), stderr=subprocess.STDOUT,
@@ -191,7 +197,7 @@ def run(ep, quality, jobs=2, skip_done=True, first='', last=''):
 
     out_name = '%s_%s' % (ep.replace('/', '_'), vname) + ('' if (a == 0 and b == len(names) - 1) else '_%s-%s' % (shots[0]['name'], shots[-1]['name']))
     cmd = [sys.executable, os.path.join(REPO, 'src', 'tools', 'edit.py'), ep, '--out', out_name,
-           '--from', shots[0]['name'], '--to', shots[-1]['name']] + ([flag] if flag else [])
+           '--from', shots[0]['name'], '--to', shots[-1]['name']] + flags
     L('cutting the video')
     prog = os.path.join(rd, 'progress.txt')
     if os.path.exists(prog):
@@ -269,7 +275,7 @@ def ui():
         gr.Markdown('# 🎬 Finn render')
         with gr.Row():
             part = gr.Dropdown(label='Part', choices=parts(), value=(parts() or [None])[0], interactive=True)
-            q = gr.Radio(list(QUALITY), value=list(QUALITY)[0], label='Quality')
+            q = gr.Radio(list(QUALITY), value=quality_label(DEFAULT_QUALITY), label='Quality')
         up = gr.File(label='Upload a render pack (.zip from make_render_pack.py)', file_types=['.zip'], type='filepath')
         msg = gr.Markdown()
         with gr.Accordion('Options', open=False):

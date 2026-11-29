@@ -126,7 +126,7 @@ video1/                          (workspace root; the name is historical)
 |---|---|
 | `prepare_script.py <p>` | Checks script + `cast.json` (quote count, speakers, length) and writes `script_tts.txt`. |
 | `voice.py <p> [--force]` | ElevenLabs voice track for the whole script (narrator + characters, `cast.json` `tts`), exact word timing, cached per line. Key `ELEVEN_LABS_API_KEY` in `.env` (it can't list voices, so ids go in cast.json). Progress: `audio/voice_progress.txt`. |
-| `make_render_pack.py <p>/partN [--quality draft\|preview\|final]` | Colab render pack: `render.json` (the shots) + the project's audio → `partN/render_pack.zip`. Taken from the GitHub repo with `sysutil.py` (its helper). See `docs/render_pack.md`. |
+| `make_render_pack.py <p>/partN [--quality low\|draft\|preview\|final]` | Colab render pack: `render.json` (the shots) + the project's audio → `partN/render_pack.zip`. Taken from the GitHub repo with `sysutil.py` (its helper). See `docs/render_pack.md`. |
 | `make_sfx.py` | Builds the shared sound effects in `assets/sfx/` (alarm_beep, …). |
 | `retime_shots.py <p>/partN <old timeline.json>` | After cutting / adding script lines: maps old lines to new ones by text, re-times every `C()` / `W()` in shots.py and deletes the shots whose lines were cut. Copy `audio/timeline.json` aside before running `voice.py`. |
 | `stills.sh <p>/partN [shots]` | One draft still per shot + `renders/stills_sheet.jpg` for the framing check. |

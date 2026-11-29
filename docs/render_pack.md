@@ -34,7 +34,7 @@ Before you pack, check two things:
 python src/tools/make_render_pack.py <project>/<partN> --quality draft
 ```
 
-- `--quality` is one of `draft`, `preview` or `final`. It is only a default: the user can still pick the quality in the app.
+- `--quality` is one of `low` (ultra-low 240p preview: 426x240, draft settings), `draft` (360p), `preview` (540p) or `final` (1080p). It is only a default: the user can still pick the quality in the app.
 - The output is `projects/<project>/<partN>/render_pack.zip`, about 40 MB for a 4-minute part. It is gitignored. Don't commit it.
 - The script re-runs `shots.py` first, so the pack always matches the current shot list.
 
@@ -102,7 +102,7 @@ Cell 2:
 %run Finn/colab.py
 ```
 
-Then the user opens the printed `Finn render: https://…` link, uploads `render_pack.zip`, picks the quality (Draft 360p / Preview 540p / Final 1080p) and clicks Start. Logs stream live in the app and in the cell. When it finishes, the video can be downloaded from the app.
+Then the user opens the printed `Finn render: https://…` link, uploads `render_pack.zip`, picks the quality (Ultra-low 240p / Draft 360p / Preview 540p / Final 1080p) and clicks Start. Logs stream live in the app and in the cell. When it finishes, the video can be downloaded from the app.
 
 ## Checklist
 
