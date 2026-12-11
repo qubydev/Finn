@@ -40,3 +40,14 @@ projects/*/part*/shots_trace.json
 archive/crush_roommate_old_fish_audio/
 *.bak_*
 *.cut1
+
+# ---- sound + finished videos (2026-12-01): big generated media stays on this Mac; prompts and cue sheets are tracked
+#   assets/sound_library/sounds.json (every prompt) and projects/*/soundtrack/cues.py are in git, so any sound can be
+#   re-made with src/tools/sound_gen.py. The wavs cost ElevenLabs credits: keep them in your workspace backup zip.
+assets/sound_library/sfx/
+assets/sound_library/_rejected/
+projects/*/soundtrack/music/
+projects/*/soundtrack/progress.txt
+projects/*/video_parts/
+projects/*/_old/
+*.mov

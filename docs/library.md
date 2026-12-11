@@ -152,3 +152,21 @@ The street has the Harts' packed blue car (`ST_HartCar`, animate its root empty 
 - Key option `legs_ease` (frames, default 6): how long a `legs` change takes. Set it to the move's length so the legs bend together with the body (sit-up, stand-up).
 - Getting out of bed: `sit_up(feet, t0, t1)` in crush_roommate part1/shots.py pivots on the hips (rx -90 -> 0, legs -> sit_long), then scoot to the foot edge with `legs='sit'` (seat z 0.62, hips y 3.2), then `legs='stand'` on the floor at y 2.68. Hip joint height of both rigs: 0.70 m.
 - Timed props for put-downs: `hold: {"L": {"prop": ..., "until": t}}` leaves the hand at t; an item with `"at": t` appears at t (pair them: the book goes from her hand onto the desk). Item `path` points may carry a rotation: `[t, [x, y, z], [rx, ry, rz]]`.
+
+### shot.py additions (2026-12-01)
+- `POSES['gamepad@blonde_boy']`: both fists on the controller in front of the chest, elbows out (wrists +-0.125, -0.235, 0.93). `attach()` puts a held `PROP_Gamepad` BETWEEN the two hands, tilted 30 deg toward the face, whenever the pose brings the hands within 0.3 m (otherwise the old one-hand grip).
+- `POSES['phone_ear@leo']`: right hand up at the side of the head, elbow out and forward. `attach()` stands a held `PROP_Phone*` upright on the ear (screen to the head, bottom toward the mouth) when the shot's opening pose is `phone_ear` and the model has a solved `phone_ear@<model>` (other models keep the old placement until solved).
+- `key_pose()` stores the shot's opening pose in `rig['_pose0']` (attach() reads it).
+- Solve new contact poses with `src/tools/solve_pose.py` (FK search on the real rig; prints the POSES line).
+
+## Sound library (`assets/sound_library/`)
+- `sounds.json`: every shared sound effect / room sound with its ElevenLabs prompt, seconds and loop flag; `sfx/<id>.wav` the files (48 kHz mono, not in git); `_rejected/` bad takes.
+- Made by `src/tools/sound_gen.py` from a project's `soundtrack/cues.py`; reuse an id by just using it in BEDS / HITS.
+- Groups (94 sounds, 2026-12-01):
+  - breakfast / kitchen: cereal_eat, spoon_clink, milk_shake, carton_down, coffee_sip, coffee_pour, cabinet_mug, mug_handoff, sizzle, pan_wobble
+  - phones / games: phone_ring, phone_answer, phone_hangup, phone_vibrate, text_tone, gamepad, game_pc
+  - steps / doors: barefoot_steps, man_steps, rush_steps, sneaker_steps, heels_steps, run_wood, run_stairs, run_stop_out, shuffle_back, door_home, door_open, door_bang, door_thud_body, door_burst, bedroom_door, front_door_open, front_door_close
+  - bed / couch / cloth: bed_sit_bounce, bed_roll, mattress_pat, blanket_rustle, blanket_pull, covers_off, jump_out_bed, pillow_hug, pillow_face, pillow_throw, pillow_hit, couch_stand, couch_fall, chase_run, hoodie_grab, fabric_change, dress_swish, shoulder_grab, cloth_turn, book_clutch
+  - things: keys_drop, headphones_off, pizza_boxes, match_candle, tape_gun, box_lift, book_fall, page_flutter, page_turn, book_close, book_desk, hairclip, trunk, suitcase_roll, pencil_sketch, noodle_slurp, chewing, legs_swing
+  - weather / transitions / comedy: thunder, thunder_far, heartbeat, clock_tick, whoosh_soft, whoosh_memory, whoosh_quick, tension_rise, reveal_hit, duck_squeak, party_door
+  - room beds (30 s loops): apt_day, apt_night, birds, cafeteria, party_crowd, rain, rain_soft, parking_lot, city_morning, school_hall, tv_murmur (reads as "people talking": avoid)

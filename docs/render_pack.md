@@ -26,7 +26,7 @@ projects/<project>/
 Before you pack, check two things:
 
 - `shots.py` runs without errors.
-- Every set, character, prop and pose it uses exists in the shared library under `src/`, and is **pushed to GitHub**. Colab only has what the repo has. If you added or changed anything in `src/` or a library `.blend`, run `python build.py`, then commit and push (the user decides on the push). Otherwise Colab renders with the old library or fails.
+- Every set, character, prop and pose it uses exists in the shared library under `src/`, and is **pushed to GitHub**. Colab only has what the repo has. If you added or changed anything in `src/` or a library `.blend`, run `./build.sh` (in this Mac workspace; the repo's old Windows port was `python build.py`), then commit and push (the user decides on the push). Otherwise Colab renders with the old library or fails.
 
 ## Make the pack
 

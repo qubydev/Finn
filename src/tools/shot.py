@@ -199,6 +199,12 @@ POSES['eat@blonde_boy'] = {'upper_arm_fk.L': (25, 0, -15), 'forearm_fk.L': (125,
 POSES['hold_cup@girl_lead'] = {'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0), 'upper_arm_fk.R': (25, 0, 10), 'forearm_fk.R': (110, 0, -60), 'hand_fk.R': (0, 0, 0)}
 POSES['sip@girl_lead'] = {'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0), 'upper_arm_fk.R': (90, 0, 15), 'forearm_fk.R': (70, 0, 10), 'hand_fk.R': (-60, -50, 60)}
 POSES['hold_cup@blonde_boy'] = {'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0), 'upper_arm_fk.R': (25, 0, 20), 'forearm_fk.R': (110, 0, -70), 'hand_fk.R': (0, 0, 0)}
+# gamepad: both hands on the pad in front of the chest, elbows out (solved on the rig 2026-12-01; attach() puts the pad between the hands)
+POSES['gamepad@blonde_boy'] = {'upper_arm_fk.R': (39, -21, -2), 'forearm_fk.R': (88, 0, 43), 'hand_fk.R': (2, 0, -22),
+                               'upper_arm_fk.L': (47, -8, 2), 'forearm_fk.L': (49, 0, -92), 'hand_fk.L': (30, -3, 29)}
+# phone_ear: hand up at the side of the head, elbow out and forward (solved on the rig 2026-12-01; attach() stands the phone on the ear)
+POSES['phone_ear@leo'] = {'upper_arm_fk.R': (119, 27, 59), 'forearm_fk.R': (104, 0, 2), 'hand_fk.R': (-27, 0, 34),
+                          'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0)}
 POSES['sip@blonde_boy'] = {'upper_arm_fk.L': (0, 0, -30), 'forearm_fk.L': (8, 0, 0), 'upper_arm_fk.R': (105, 0, -60), 'forearm_fk.R': (0, 0, -70), 'hand_fk.R': (0, -10, 30)}
 POSES.update({
     'gamepad': {'upper_arm_fk.L': (32, 0, -10), 'forearm_fk.L': (72, 0, 32), 'hand_fk.L': (0, 0, -10),
@@ -331,6 +337,8 @@ def key_props(rig, f, name):
 
 def key_pose(rig, f, pose):
     pb = rig.pose.bones
+    if f <= 1:
+        rig['_pose0'] = pose            # the shot's opening pose (attach() reads it)
     p = POSES.get('%s@%s' % (pose, rig.get('_model', '')), POSES.get(pose, POSES['idle']))
     for bn in ARM_BONES:
         b = pb.get(bn)
@@ -702,6 +710,27 @@ def attach(rig, side, item):
         o.location = Vector((0.0, 0.07, -0.035 if side == 'R' else -0.035))
         o.rotation_euler = Euler((math.radians(-90), 0, 0))
         o.scale = (1.0 / rig.scale.x,) * 3
+        if 'Gamepad' in item:               # both hands on the pad (when the pose brings the hands together): between them, tilted to the face
+            sc_ = bpy.context.scene; sc_.frame_set(sc_.frame_current); bpy.context.view_layer.update()
+            cs = []
+            for b_ in ('ORG-hand.R', 'ORG-hand.L'):
+                hm = rig.matrix_world @ rig.pose.bones[b_].matrix
+                cs.append(hm.translation + hm.to_3x3().col[1].normalized() * 0.03 * rig.scale.x)
+            if (cs[0] - cs[1]).length < 0.3 * rig.scale.x:
+                yaw = rig.matrix_world.to_euler().z
+                mid = (cs[0] + cs[1]) / 2 + Matrix.Rotation(yaw, 3, 'Z') @ Vector((0, -0.035, -0.01))   # just in front of the fists
+                o.matrix_world = (Matrix.Translation(mid) @ Matrix.Rotation(yaw, 4, 'Z') @ Matrix.Rotation(math.radians(-30), 4, 'X')
+                                  @ Matrix.Rotation(math.pi, 4, 'Z'))
+                continue
+        if 'Phone' in item and rig.get('_pose0') == 'phone_ear' and 'phone_ear@%s' % rig.get('_model', '') in POSES:
+            # on the ear: upright against the side of the head, screen to the head, bottom toward the mouth
+            sc_ = bpy.context.scene; sc_.frame_set(sc_.frame_current); bpy.context.view_layer.update()
+            mw = rig.matrix_world; R3 = mw.to_3x3().normalized(); sx = rig.scale.x; sg = -1 if side == 'R' else 1
+            ear = mw @ rig.pose.bones['head'].head + R3 @ (Vector((sg * 0.212, -0.02, 0.13)) * sx)
+            R0 = Matrix(((0, 0, -sg), (-sg, 0, 0), (0, 1, 0)))     # phone x -> body fwd/back, y (long) -> up, z (screen) -> the head
+            o.matrix_world = (Matrix.Translation(ear) @ Matrix.Rotation(mw.to_euler().z, 4, 'Z') @ Matrix.Rotation(math.radians(-20), 4, 'X')
+                              @ R0.to_4x4())
+            continue
         if 'Spoon' in item:                 # fist grip: handle across the fist (hand -X), head out of the thumb side (+X), hollow up (+Z)
             o.location = Vector((0.095, -0.025, 0.0)) / rig.scale.x       # bone space origin = hand tail; fist centre 0.025 back
             o.rotation_euler = Euler((0, 0, math.pi))

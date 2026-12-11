@@ -153,10 +153,10 @@ shot('s025', W(16, 5), C(17), dict(on='finn', frame='MS', az=-15, lens=35, fstop
 
 # ---- last night: Leo's call (living room at night, TV glow)
 LT = mk(FINN_OUT, mark='Liv_Sofa_L', legs='sit', pose='gamepad', look=TV, hold={'R': 'PROP_Gamepad'})
-PHONE_SOFA = {'prop': 'PROP_Phone_Call', 'pos': [5.32, 1.3, 0.58], 'rz': 180}
+PHONE_SOFA = {'prop': 'PROP_Phone_Call', 'pos': [5.32, 1.3, 0.512], 'rz': 180}   # lying on the seat cushion (raycast top 0.510; was 0.58 = floating)
 shot('s026', C(17), W(17, 2), dict(pos=[5.55, 0.3, 1.95], target=[5.1, 4.6, 0.85], lens=24, fstop=2.8, focus='finn', motion='push', amt=1.5),
      [mk(LT, expr='neutral')], light='night', items=[PHONE_SOFA], dust=30)
-shot('s027', W(17, 2), C(18), dict(pos=[5.33, 1.72, 1.02], target=[5.32, 1.3, 0.58], lens=40, fstop=2.0, motion='push', amt=1.6),
+shot('s027', W(17, 2), C(18), dict(pos=[5.33, 1.72, 0.952], target=[5.32, 1.3, 0.512], lens=40, fstop=2.0, motion='push', amt=1.6),
      [mk(LT, expr='neutral')], light='night', items=[dict(PHONE_SOFA, buzz=[0.0, 3.0])])
 # Leo at his place: tight shots, background melted to bokeh
 LEO_P = [9.1, 2.0, 0]
@@ -763,19 +763,19 @@ shot(W(134, 7), W(134, 10), dict(on='rosie', frame='MS', az=40, lens=32, fstop=2
      [mk(FINN, pos=GF, rz=face(GF, [4.6, 1.3]), pose='hands_up', expr='flustered', look=None),
       mk(ROS_E, pos=GR, rz=face(GR, GF), pose='grab_arm', expr='laugh', look='finn')], items=[PIL_FLOOR])
 # "and somehow you both end up falling onto the couch."
-FLY = [5.95, 1.47, 0.60]; ROT = [6.30, 1.47, 0.66]    # centred on the seat (x 4.45-6.10, y 1.30-1.65, top ~0.49): Finn flat on his back, Rosie face down on top
+FLY = [5.95, 1.47, 0.60]; ROT = [6.10, 1.47, 0.70]    # centred on the seat (x 4.45-6.10, y 1.30-1.65, top ~0.49): Finn flat on his back, Rosie face down on top, up on his chest (2026-12-01: was 6.30/0.66 = lying on his legs)
 f0 = W(134, 10)
 fall_t = 0.3                           # they fall right away (no frozen wait for the word 'couch')
 shot(W(134, 10), C(135), dict(pos=[4.7, 3.3, 1.5], target=[5.3, 1.4, 0.7], lens=24, fstop=3.0, focus='finn', motion='static', punch=[fall_t + 0.1, 1.15]),
      [mk(FINN, pos=GF, rz=face(GF, [4.6, 1.3]), pose='hands_up', expr='flustered', look=None,
          keys=[[fall_t, {'pos': FLY, 'rz': 90, 'rx': -88, 'ease': 8, 'pose': 'lie', 'legs': 'stand', 'expr': 'dizzy'}]]),
       mk(ROS_E, pos=GR, rz=face(GR, GF), pose='grab_arm', expr='laugh', look=None,
-         keys=[[fall_t + 0.08, {'pos': ROT, 'rz': -90, 'rx': 76, 'ease': 8, 'pose': 'lie', 'legs': 'prone_low', 'expr': 'laugh'}]])], items=[PIL_FLOOR])
+         keys=[[fall_t + 0.08, {'pos': ROT, 'rz': -90, 'rx': 76, 'ease': 8, 'pose': 'lie', 'legs': 'stand', 'expr': 'laugh'}]])], items=[PIL_FLOOR])
 FL = mk(FINN, pos=FLY, rz=90, rx=-88, pose='lie', legs='stand')
-RO = mk(ROS_E, pos=ROT, rz=-90, rx=76, pose='lie', legs='prone_low')
-# measured heads on the couch: Finn (4.62, 1.47, 0.65) face up, Rosie on top (5.0, 1.47, 0.98) face down; no camera inside a head
+RO = mk(ROS_E, pos=ROT, rz=-90, rx=76, pose='lie', legs='stand')     # legs straight along his (user: no folded-up legs)
+# heads on the couch: Finn (4.62, 1.47, 0.65) face up, Rosie on top (4.81, 1.47, 1.02) face down (0.42 apart); no camera inside a head
 SIDE = dict(pos=[4.75, 3.2, 1.4], target=[5.2, 1.47, 0.78], lens=26, fstop=2.0, focus='rosie')
-FPOV = dict(pos=[4.95, 2.15, 0.78], target=[5.0, 1.47, 0.96], lens=32, fstop=2.2, focus='rosie', roll=-75)   # low in front: Rosie's face (rolled so her face reads upright)
+FPOV = dict(pos=[4.76, 2.15, 0.82], target=[4.81, 1.47, 1.00], lens=32, fstop=2.2, focus='rosie', roll=-75)   # low in front: Rosie's face (rolled so her face reads upright)
 RPOV = dict(pos=[4.68, 2.1, 1.25], target=[4.62, 1.47, 0.68], lens=32, fstop=2.2, focus='finn', roll=-75)    # above in front: Finn's face (rolled upright)
 # "She's on top of you, laughing."
 shot(C(135), C(136), dict(SIDE, motion='push'), [mk(RO, expr='laugh', look=None), mk(FL, expr='laugh', look=None)], items=[PIL_FLOOR])

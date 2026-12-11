@@ -1,6 +1,6 @@
 # Characters
 
-Six rigged, toon-shaded Blender characters (Blender 5.3, EEVEE). For the project overview, sets and props, see `../PRODUCTION.md`. Every part is built by script, so any change is a code edit plus a rebuild.
+Six rigged, toon-shaded Blender characters (Blender 5.3, EEVEE). For the workspace overview see `GUIDE.md` (and `docs/PLAYBOOK.md` to make a video); sets and props are in `docs/library.md`. Every part is built by script, so any change is a code edit plus a rebuild.
 
 | Character | File | Look |
 |---|---|---|
@@ -19,7 +19,7 @@ Each character folder also holds `turnaround.jpg` and `hair_closeups.jpg`. Finn 
 
 ## Layout
 - **Source:** the character scripts are in `../src/characters/` and the shared code is in `../src/lib/`. See `../GUIDE.md` for the full workspace structure.
-- **Rebuild:** from the `video1` folder, run `./build.sh characters`, or a single character with `./build.sh leo`.
+- **Rebuild:** from the workspace root (`Finn/`), run `./build.sh characters`, or a single character with `./build.sh leo`.
 - **Previews:** `src/tools/review.sh characters/<char>/<char>.blend <outdir>` writes body and head review sheets.
 - **New character:** see `../GUIDE.md`, section "Extending the library".
 

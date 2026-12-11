@@ -1,0 +1,566 @@
+{
+ "apt_day": {
+  "prompt": "quiet apartment kitchen in the morning, soft refrigerator hum, faint distant city outside the window, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "apt_night": {
+  "prompt": "quiet bedroom at night, faint distant city traffic, very soft crickets outside the window, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "barefoot_steps": {
+  "prompt": "barefoot footsteps walking on a wooden floor, a few steps, no music, no voices",
+  "seconds": 3.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "bed_roll": {
+  "prompt": "close and clear: bed sheets rustling loudly and a mattress creaking as a person rolls over in bed, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "bed_sit_bounce": {
+  "prompt": "close and clear: a person plops down on a springy mattress and bounces twice, loud bed spring squeaks and creaks, no music, no voices",
+  "seconds": 2.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "bedroom_door": {
+  "prompt": "a bedroom door opens slowly with a soft creak, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "birds": {
+  "prompt": "morning birds chirping outside an apartment window, gentle, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "blanket_pull": {
+  "prompt": "close and clear: bed sheets rustle as someone slides across the bed toward another person, a soft mattress creak, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "blanket_rustle": {
+  "prompt": "blanket and bed sheets rustling as someone shifts in bed, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "book_close": {
+  "prompt": "closing a hardcover sketchbook, soft thump, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "book_clutch": {
+  "prompt": "hugging a hardcover sketchbook tightly to the chest, cardboard and fabric rustle, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "book_desk": {
+  "prompt": "placing a book on a wooden desk, no music, no voices",
+  "seconds": 0.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "book_fall": {
+  "prompt": "a hardcover sketchbook falls onto a wooden floor, thud, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "box_lift": {
+  "prompt": "lifting a cardboard moving box, cardboard creak, no music, no voices",
+  "seconds": 1.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "cabinet_mug": {
+  "prompt": "kitchen cabinet door opens and a ceramic mug is taken off the shelf with a light clink, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "cafeteria": {
+  "prompt": "college cafeteria ambience, unintelligible crowd murmur, cutlery and trays, distant laughter, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "carton_down": {
+  "prompt": "cardboard milk carton set down on a wooden kitchen counter, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "cereal_eat": {
+  "prompt": "gentle natural sound of a girl eating breakfast cereal with milk from a ceramic bowl: a metal spoon softly clinks the bowl, a quiet soft crunchy bite, not exaggerated, close, no music, no voices",
+  "seconds": 2.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "chase_run": {
+  "prompt": "two people running around a living room laughing silently, footsteps on wood, a chair bumps, no music, no voices",
+  "seconds": 3.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "chewing": {
+  "prompt": "someone chewing food and eating from a plastic cafeteria tray with a fork, no music, no voices",
+  "seconds": 8.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "city_morning": {
+  "prompt": "calm city morning, distant traffic, birds, a soft breeze, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "clock_tick": {
+  "prompt": "an analog wall clock ticking, clear crisp tick-tock once per second, close, in a quiet room, no music, no voices",
+  "seconds": 6.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "cloth_turn": {
+  "prompt": "quick soft clothing rustle as someone turns their head, no music, no voices",
+  "seconds": 0.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "coffee_pour": {
+  "prompt": "pouring hot coffee from a pot into two ceramic mugs, one after the other, no music, no voices",
+  "seconds": 3.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "coffee_sip": {
+  "prompt": "a person takes a quiet sip of hot coffee from a ceramic mug, close, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "couch_fall": {
+  "prompt": "two people fall onto a couch together, cushions thump, springs creak, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "couch_stand": {
+  "prompt": "getting up from a fabric couch, cushions creak, no music, no voices",
+  "seconds": 1.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "covers_off": {
+  "prompt": "throwing off bed covers and getting out of bed, mattress creak, no music, no voices",
+  "seconds": 2.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "door_bang": {
+  "prompt": "loud banging on an apartment front door, three heavy knocks with a fist, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "door_burst": {
+  "prompt": "an apartment door yanked open fast as someone runs out, no music, no voices",
+  "seconds": 1.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "door_home": {
+  "prompt": "apartment front door unlocked with keys, opened, then closed, no music, no voices",
+  "seconds": 3.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "door_open": {
+  "prompt": "apartment front door latch clicks and the door swings open, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "door_thud_body": {
+  "prompt": "a person crashes into a closed wooden bedroom door, body thump and the door rattles, no music, no voices",
+  "seconds": 1.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "dress_swish": {
+  "prompt": "elegant dress fabric swishing as someone turns, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "duck_squeak": {
+  "prompt": "a single rubber duck squeak, cute and comedic, no music, no voices",
+  "seconds": 0.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "fabric_change": {
+  "prompt": "changing a t-shirt quickly, cloth pulled over the head, no music, no voices",
+  "seconds": 2.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "front_door_close": {
+  "prompt": "a front door closing with a soft thud and latch click, heard from another room, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "front_door_open": {
+  "prompt": "a front door opening slowly, handle turn and hinge creak, heard from another room, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "game_pc": {
+  "prompt": "muffled retro video game sound effects and chiptune bleeps coming from computer speakers in a dark room, no music, no voices",
+  "seconds": 15.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "gamepad": {
+  "prompt": "fast video game controller button mashing and thumbstick clicks, plastic, close, no music, no voices",
+  "seconds": 8.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "hairclip": {
+  "prompt": "a tiny plastic hair clip picked up, small click, no music, no voices",
+  "seconds": 0.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "headphones_off": {
+  "prompt": "taking off over-ear headphones, soft plastic creak, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "heartbeat": {
+  "prompt": "fast nervous heartbeat, close and muffled thumps, no music, no voices",
+  "seconds": 5.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "heels_steps": {
+  "prompt": "a woman walking a few steps in heels on a wooden floor, no music, no voices",
+  "seconds": 2.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "hoodie_grab": {
+  "prompt": "grabbing a hoodie, fabric tug, no music, no voices",
+  "seconds": 0.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "jump_out_bed": {
+  "prompt": "jumping out of bed fast, covers fling, feet land on a wooden floor with a thud, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "keys_drop": {
+  "prompt": "a bunch of keys dropped onto a plastic cafeteria table, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "legs_swing": {
+  "prompt": "bare heels gently tapping a wooden kitchen cabinet, someone sitting on the counter swinging their legs, slow rhythm, no music, no voices",
+  "seconds": 6.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "man_steps": {
+  "prompt": "simple clean footsteps of a man in sneakers walking at a normal pace on a wooden floor, about four steps, no music, no voices",
+  "seconds": 2.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "match_candle": {
+  "prompt": "striking a match and lighting a candle, the flame catches, no music, no voices",
+  "seconds": 2.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "mattress_pat": {
+  "prompt": "a hand patting a mattress twice, soft thumps, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "milk_shake": {
+  "prompt": "shaking a half-empty cardboard milk carton, liquid sloshing inside, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "mug_handoff": {
+  "prompt": "close and clear: a ceramic coffee mug handed from one person to another, light ceramic clink, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "noodle_slurp": {
+  "prompt": "someone slurping instant noodles from a cup with chopsticks, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "page_flutter": {
+  "prompt": "paper pages flutter open, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "page_turn": {
+  "prompt": "turning a single page of a sketchbook, paper, no music, no voices",
+  "seconds": 0.7,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "pan_wobble": {
+  "prompt": "almost dropping a metal frying pan, clatter and wobble, caught at the last moment, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "parking_lot": {
+  "prompt": "outdoor apartment parking lot, light breeze, distant traffic, a few birds, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "party_crowd": {
+  "prompt": "house party crowd ambience, unintelligible chatter, laughter, glasses clinking, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "party_door": {
+  "prompt": "a door opens into a loud house party, the muffled music and crowd noise swell up, no music, no voices",
+  "seconds": 2.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "pencil_sketch": {
+  "prompt": "pencil sketching quickly on paper, no music, no voices",
+  "seconds": 2.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "phone_answer": {
+  "prompt": "smartphone call answered, a soft tap and click, no music, no voices",
+  "seconds": 0.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "phone_hangup": {
+  "prompt": "phone call ended, two short soft beeps, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "phone_ring": {
+  "prompt": "generic modern smartphone ringtone ringing on a table, simple bright digital melody, about two rings, no music, no voices",
+  "seconds": 4.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "phone_vibrate": {
+  "prompt": "smartphone vibrating on a wooden table, two short buzzes, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "pillow_face": {
+  "prompt": "a pillow pressed over a face, soft muffled puff, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "pillow_hit": {
+  "prompt": "a pillow hits someone right in the face, soft puff, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "pillow_hug": {
+  "prompt": "squeezing a soft pillow, fabric, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "pillow_throw": {
+  "prompt": "a pillow thrown through the air with a whoosh, soft thump on impact, no music, no voices",
+  "seconds": 1.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "pizza_boxes": {
+  "prompt": "cardboard pizza boxes being handled, cardboard rustle, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "rain": {
+  "prompt": "heavy rain on apartment windows during a storm, heard from inside, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "rain_soft": {
+  "prompt": "gentle steady rain outside a bedroom window at night, heard from inside, no music, no voices",
+  "seconds": 30.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "reveal_hit": {
+  "prompt": "cinematic comedic dramatic hit, low boom with a short orchestral stab, no music, no voices",
+  "seconds": 2.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "run_stairs": {
+  "prompt": "running down concrete stairs fast in a stairwell, echoing footsteps, no music, no voices",
+  "seconds": 3.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "run_stop_out": {
+  "prompt": "running footsteps on asphalt coming to a stop, no music, no voices",
+  "seconds": 2.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "run_wood": {
+  "prompt": "someone sprinting a few steps across a wooden apartment floor, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "rush_steps": {
+  "prompt": "hurried footsteps on a wooden floor, then a stop, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "school_hall": {
+  "prompt": "busy college hallway, footsteps, lockers, unintelligible distant chatter, no music, no voices",
+  "seconds": 4.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "shoulder_grab": {
+  "prompt": "grabbing someone by both shoulders, clothing rustle, quick, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "shuffle_back": {
+  "prompt": "a quick awkward step back, shoes shuffle on a wooden floor, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "sizzle": {
+  "prompt": "food sizzling in a frying pan on a stove, occasional spatula scrape, kitchen, no music, no voices",
+  "seconds": 20.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "sneaker_steps": {
+  "prompt": "sneaker footsteps walking past on a hard floor, no music, no voices",
+  "seconds": 2.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "spoon_clink": {
+  "prompt": "metal spoon clinks against a ceramic cereal bowl, single soft clink, no music, no voices",
+  "seconds": 0.6,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "suitcase_roll": {
+  "prompt": "a suitcase handle clicks up, then the rolling suitcase is pulled across a wooden floor, no music, no voices",
+  "seconds": 3.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "tape_gun": {
+  "prompt": "packing tape pulled from a tape gun to seal a cardboard box, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "tension_rise": {
+  "prompt": "comedic suspense riser, quick rising swell building to a sudden stop, no music, no voices",
+  "seconds": 4.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "text_tone": {
+  "prompt": "short pleasant text message notification chime on a smartphone, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "thunder": {
+  "prompt": "loud thunder crack and a long rolling rumble, no music, no voices",
+  "seconds": 5.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "thunder_far": {
+  "prompt": "distant soft thunder rumble, no music, no voices",
+  "seconds": 4.0,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "trunk": {
+  "prompt": "a suitcase loaded into a car trunk, thump, no music, no voices",
+  "seconds": 1.2,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "tv_murmur": {
+  "prompt": "TV sitcom audio playing from a television across a living room: indistinct dialogue murmur and a studio audience laughing, roomy, no music, no voices",
+  "seconds": 20.0,
+  "loop": true,
+  "first_used_in": "crush_roommate"
+ },
+ "whoosh_memory": {
+  "prompt": "dreamy soft reverse swell into a memory flashback, airy, warm, no music, no voices",
+  "seconds": 1.5,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "whoosh_quick": {
+  "prompt": "fast short swish of a quick arm gesture, no music, no voices",
+  "seconds": 0.4,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ },
+ "whoosh_soft": {
+  "prompt": "soft airy whoosh transition, gentle, no impact, no music, no voices",
+  "seconds": 0.8,
+  "loop": false,
+  "first_used_in": "crush_roommate"
+ }
+}

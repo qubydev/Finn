@@ -2,7 +2,7 @@
 OPTIONAL placeholder voice-over with Fish Audio. The normal pipeline is: the USER makes the voice-over and
 drops it in audio/ as voiceover.*, then transcribe.py + align.py. Use this only for quick temp voices.
 
-Voice-over for a project with Fish Audio (key in video1/.env as FISH_AUDIO_API_KEY).
+Voice-over for a project with Fish Audio (key in .env as FISH_AUDIO_API_KEY).
   python3 src/tools/tts.py episode1
 Reads   episode1/script_part1.md  (everything after the first '---')
         episode1/voices.json      {"N": voice_id, "F": ..., "R": ..., "L": ...} + "quotes": [speaker per quote, in order]

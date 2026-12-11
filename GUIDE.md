@@ -1,5 +1,7 @@
 # GUIDE: how this workspace works
 
+> **New here? Start with `docs/PLAYBOOK.md`** (make a video start to finish) and `docs/user_preferences.md` (the user's taste). This guide is the reference for the workspace itself.
+
 This folder is a **workspace for making many animated videos** with the same recurring characters and the same visual style (see `references/`). It has two layers:
 
 1. **The shared library** is built once, reused by every video, and grows over time:
@@ -31,7 +33,11 @@ This folder is a **workspace for making many animated videos** with the same rec
 | 10 | **Next part** | | Repeat steps 6–9 for each part | |
 | 11 | **Hand-off** | AI → user | `python3 src/tools/export_part.py <name>/partN` writes render-ready 1080p `.blend` files and `render_final.sh` | `partN/blend/*.blend`, `partN/render_final.sh` |
 | 11b | **Render on Colab** (instead of this Mac) | AI → user | `python3 src/tools/make_render_pack.py <name>/partN --quality draft` → `partN/render_pack.zip`; the user uploads it in the Colab app of the repo `qubydev/Finn`. The repo must have this workspace's library first: see `docs/render_pack.md`. | `partN/render_pack.zip` |
-| 12 | **Final render** | **User** | `zsh projects/<name>/partN/render_final.sh` renders 1080p, then cuts `edit/final.mp4` with voice-over and subtitles | `partN/edit/final.mp4` |
+| 12 | **Final render** | **User** | On Colab at 720p 12 fps in ~4-min chunks (step 11b), joined in iMovie → one ProRes `.mov` (23.976 fps). (Older local path: `zsh projects/<name>/partN/render_final.sh`.) | the finished cut |
+| 13 | **Clock** | AI | `python3 src/tools/fit_clock.py <name> "<finished.mov>"`: the cut's clock vs the script clock (0.1% slower + a jump per iMovie join) | `final_clock.json` |
+| 14 | **Review fixes on the finished cut** | User → AI | Fix `shots.py`, re-render only those shots with `shot.py … --half-fps --res 1280x720`, then `patch_final.py` swaps them in frame-exact (every other frame bit-identical). See `docs/final_cut.md`. | patched picture |
+| 15 | **Sound** | AI | `soundtrack/cues.py` (music per scene, room sound per place, an effect per action) → `sound_gen.py` → `sound_check.py` → `sound_mix.py`. See `docs/sound_design.md`. | `"<finished> - sound.mov"` |
+| 16 | **Packaging** | AI | Title, description, `chapters.py`. See `docs/youtube_packaging.md`. | text for YouTube |
 
 **If the script or a voice changes:** re-run `voice.py` (or `transcribe.py` → `align.py` for a recorded voice-over) → `parts.py`, then each part's `shots.py`. Shots re-time automatically because they reference lines and words.
 
@@ -39,7 +45,7 @@ This folder is a **workspace for making many animated videos** with the same rec
 
 **Watching progress live.** Rendering, editing and exporting all update `progress.txt`. Transcribing writes `projects/<name>/transcribe_progress.txt`.
 ```
-watch -n 2 cat ~/Documents/YT/Finn/video1/projects/<name>/<partN>/renders/progress.txt
+watch -n 2 cat ~/Documents/YT/Finn/projects/<name>/<partN>/renders/progress.txt
 ```
 `renders/progress_log.txt` lists the finished shots. If `watch` is missing: `brew install watch`.
 
@@ -59,8 +65,8 @@ Run only one render at a time.
 ## 2. Where is what
 
 ```
-video1/                          (workspace root; the name is historical)
-├── GUIDE.md  CLAUDE.md          ← start here / rules for AI assistants
+Finn/                            (workspace root = the git repo qubydev/Finn; it used to be called video1)
+├── CLAUDE.md  GUIDE.md          ← rules for AI assistants (read docs/PLAYBOOK.md first) / this guide
 ├── build.sh                     ← rebuild library .blend files (auto-discovers new characters and sets)
 ├── .env  .venv/                 ← secrets (private) / Python env with faster-whisper (re-creatable)
 │
@@ -72,7 +78,11 @@ video1/                          (workspace root; the name is historical)
 │       ├── script_tts.txt       ← generated: clean story text for the user's TTS
 │       ├── notes.md             ← status, parts table, review fix lists, library additions
 │       ├── parts.json           ← generated: part time ranges
-│       ├── audio/               ← voiceover.* (USER's file), vo.wav, transcript.json, timeline.json, lines/, _tts/ (optional AI temp voices)
+│       ├── audio/               ← vo.wav, timeline.json, lines/, tts/ (ElevenLabs cache); voiceover.* only if the user records
+│       ├── soundtrack/          ← cues.py (the sound cue sheet) + music/ (this video's generated music)
+│       ├── final_clock.json     ← the finished cut's clock (fit_clock.py)
+│       ├── video_parts/         ← finished videos (the user's cut, "<cut> - sound.mov", review clips); not in git
+│       ├── _old/                ← script / cast backups (*.bak_*); not in git
 │       └── partN/
 │           ├── shots.py         ← the shot list for this part (edit this) → shots.json
 │           ├── renders/         ← <shot>_draft/ (360p), <shot>/ (1080p), *_still.png, logs, progress.txt
@@ -83,7 +93,8 @@ video1/                          (workspace root; the name is historical)
 ├── characters/<name>/           ── SHARED LIBRARY (generated outputs) ──
 ├── sets/<name>/                 ← <name>.blend + preview_sheet.jpg
 ├── props/                       ← props.blend (collections PROP_<Name>) + props_sheet.jpg
-├── assets/                      ← polyhaven/ (CC0 models / textures / HDRIs), fonts/
+├── assets/                      ← polyhaven/ (CC0 models / textures / HDRIs), fonts/, faces/ (sprite atlas), sketches/,
+│                                   sfx/ (script sound effects, make_sfx.py), sound_library/ (shared ElevenLabs effects + sounds.json)
 │
 ├── src/                         ── ALL THE CODE ──
 │   ├── characters/<name>.py     ← one script per character (hair_<name>.py = its hair helper)
@@ -93,6 +104,12 @@ video1/                          (workspace root; the name is historical)
 │   └── tools/                   ← pipeline tools (section 3)
 │
 ├── docs/
+│   ├── PLAYBOOK.md              ← START HERE: make a new video, start to finish
+│   ├── user_preferences.md      ← the user's taste, from every review
+│   ├── sound_design.md          ← music, room sound, effects (cues.py + sound tools)
+│   ├── final_cut.md             ← after the user's render: clock, frame-exact review patches, delivery
+│   ├── youtube_packaging.md     ← titles, descriptions, chapters (reference-channel research)
+│   ├── render_pack.md           ← Colab render packs
 │   ├── learnings.md             ← knowledge base: fixes, gotchas, user preferences (append-only)
 │   ├── library.md               ← cast, every set's cameras / markers, props list
 │   └── characters.md            ← rig controls, face / outfit sliders, hair physics, outlines
@@ -141,9 +158,16 @@ video1/                          (workspace root; the name is historical)
 | `edit.py <p>/partN [--draft] [--from s001 --to s020] [--out name]` | Cut + voice-over + burned-in subtitles → `edit/<name>.mp4`. |
 | `export_part.py <p>/partN` | Hand-off: `blend/*.blend` + `render_final.sh` for the user. |
 | `fetch_polyhaven.py` | Downloads the CC0 models / textures / HDRIs listed in it. |
+| `solve_pose.py` (Blender) | `blender -b --factory-startup -P src/tools/solve_pose.py -- <model> <R\|L> wx wy wz dx dy dz [elbow_out]`: solves FK arm angles on the real rig so a wrist reaches a point with the hand pointing a given way; prints a `POSES['<pose>@<model>']` line. Use it for any hand that touches something. |
+| `fit_clock.py <p> <finished.mov>` | The finished cut's clock vs the script clock (per-chunk lines, exact joins) → `projects/<p>/final_clock.json`. |
+| `patch_final.py <p>/partN <finished.mov> <out.mov> <blocks…>` | Swaps re-rendered shots (blocks `s027-s036 s169 …`) into the finished cut frame-exact: edit.py build (same subtitles) → match → ProRes encode → stream-copy splice → framemd5 proof. |
+| `cuekit.py` | Helpers for `soundtrack/cues.py` (`L`, `LE`, `Wd`, `SH`, `NO`, `I`) and the sound tools (project loading, clock, library paths). |
+| `sound_gen.py <p> [--influence 0.65]` | Generates the missing sounds of a cue sheet with ElevenLabs: effects into the shared `assets/sound_library/` (never paid twice), music into `soundtrack/music/`. Progress: `soundtrack/progress.txt`. |
+| `sound_check.py <p>` | Flags bad generated sounds (near-silent, clipped, wrong length) before mixing. |
+| `sound_mix.py <p> --final <mov> [--picture <mov>] [--out <mov>] [--dry]` | Mixes music + room sound + effects under the finished cut's voice (music ducks, never pauses) → a NEW .mov, picture stream-copied. |
+| `chapters.py <p> [--lines]` | YouTube chapter times (scene starts on the finished cut's clock) with each scene's first words. |
+| `eleven.py` | ElevenLabs helper: `synth()` (speech with word times), `sound()` (sound effects), `music()` (instrumental music). Needs the key's Text to Speech, Sound Effects and Music permissions. |
 | `tts.py <p>` | *Retired* (Fish Audio). Don't use: voice.py (ElevenLabs) makes every voice. |
-| `render_set.py`, `contact_sheet.py`, `list_contents.py`, `render_previews.py`, `review.sh`, `shot_test.py`, `demo_animation.py`, `physics_clip.py` | Previews and tests for sets, props and characters. |
-| `tts.py <p>` | *Optional:* placeholder AI voices (Fish Audio free model) when no user voice-over exists yet. |
 | `render_set.py`, `contact_sheet.py`, `list_contents.py`, `render_previews.py`, `review.sh`, `shot_test.py`, `demo_animation.py`, `physics_clip.py` | Previews and tests for sets, props and characters. |
 
 ---
@@ -247,18 +271,21 @@ Every character has 2D sprite faces:
 
 **Props:** 40+ in `props/props.blend` plus face accessories.
 
+**Sound library:** `assets/sound_library/` has 94 ElevenLabs effects and room sounds (prompts in `sounds.json`): breakfast, coffee, phones, doors, footsteps, beds and couches, pillows, rain and thunder, a party crowd, a cafeteria, city and night rooms, and more. Reuse ids before generating new ones.
+
+**Solved per-rig poses (shot.py `POSES['pose@model']`):** bowl / eat / hold_cup / sip (both leads), hold_pan, hands_face, hug_arm, take_hand, arms_neck@girl_lead, hands_waist@blonde_boy, **gamepad@blonde_boy** (both hands on the pad), **phone_ear@leo** (phone at the ear).
+
 **Known library gaps:**
 - walk / run is a simple leg swing (no real cycle)
 - hand-prop placement is approximate
 - only three extras (Kai, Max, Mia)
-- no music or sound effects
 - no phone / text-message overlay
 
 **Projects:**
 
 | Project | Status (details in its `notes.md`) |
 |---|---|
-| `crush_roommate` | 16.0 min (cut + the Mr. Flashlight scene + a rewind effect after "let's go back a little"), ElevenLabs only, alarm = real SFX, ONE part: part1 = 419 shots; not rendered (the user said don't render). |
+| `crush_roommate` | **Delivered 2026-12-01.** 16.0 min, ONE part (423 shots), rendered by the user on Colab (720p 12 fps) and cut in iMovie; review fixes patched in; full soundtrack (41 music cues, 94 shared effects, 31 room-sound layers). Final file: `projects/crush_roommate/video_parts/finn with crush - sound.mov`. Title: "What If Your CRUSH Became Your ROOMMATE?" |
 
 ---
 
@@ -267,6 +294,7 @@ Every character has 2D sprite faces:
 - New needs go into the shared library, so the next video gets them for free.
 - After every session, update the project's `notes.md`, section 5 above and `docs/learnings.md`.
 - Keep `.env` private. `assets/polyhaven/` and `.venv/` can always be re-created.
+- Generated audio (`assets/sound_library/sfx`, `projects/*/soundtrack/music`) and finished videos are NOT in git (size); they cost credits or render hours, so keep them in the workspace backup zip.
 
 ## Setting up on a new device (from the share zip)
 The share zip leaves out everything that can be re-made or re-downloaded. To get a working copy:
@@ -283,5 +311,7 @@ The share zip leaves out everything that can be re-made or re-downloaded. To get
 - `render_queue.sh`, `stills.sh` and `build.sh` are zsh scripts; use Git Bash / WSL or port them to Python.
 - ffmpeg: replace `h264_videotoolbox` / `aac_at` (Mac only) with `h264_nvenc` (NVIDIA) or `libx264`, and `aac`.
 - With 4 GB of VRAM, cap texture size in drafts if EEVEE runs out of memory.
+
+**Sounds:** `assets/sound_library/sounds.json` and each project's `soundtrack/cues.py` are in git, so `python3 src/tools/sound_gen.py <project>` can re-make every sound and music cue (it costs ElevenLabs credits). Copy the wavs over from the old machine instead if you can.
 
 **Not in the zip (re-made by the steps above):** `.env`, `.venv/`, `assets/polyhaven/`, the built `characters/ sets/ props/*.blend`, `references/`, every `renders/`, `edit/` and `blend/` folder, `shots.json`, and audio build files (`vo.wav`, `lines/`, `_build/`, the old Fish `dialogue/` and `_tts/` placeholders).
